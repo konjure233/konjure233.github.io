@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="概念符号">
+<rect x="4" y="4" width="112" height="112" rx="18" fill="#2a2740" stroke="#c3b2e0" stroke-width="1.6"/>
+<rect x="12" y="12" width="96" height="96" rx="13" fill="none" stroke="#c3b2e0" stroke-width=".8" opacity=".5" stroke-dasharray="3 5"/>
+<g transform="translate(60 60)"><g transform="scale(0.72)" fill="none" stroke="#c3b2e0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -32 C14 -14 24 -4 20 12 C17 25 8 32 0 32 C-12 32 -22 22 -20 8 C-18 -4 -8 -10 -6 -20 C-2 -12 -4 -2 0 4 C6 -6 2 -20 0 -32 Z"/></g></g>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="360" viewBox="0 0 320 360" data-asset="prop-scales" role="img" aria-label="天平（称心）">
+<title>天平（称心）</title>
+<desc>长版称心镜备用道具：完整双秤盘、羽毛与心形标记。秤盘不裁到画布边缘（对照 Q02）。</desc>
+<defs>
+  <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0E1D2F"/><stop offset="0.6" stop-color="#1B324B"/><stop offset="1" stop-color="#2E4A62"/>
+  </linearGradient>
+  <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1B324B"/><stop offset="1" stop-color="#0E1D2F"/>
+  </linearGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F5D376"/><stop offset="0.5" stop-color="#D4A249"/><stop offset="1" stop-color="#9D6B2E"/>
+  </linearGradient>
+  <linearGradient id="gLapis" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1E3D5C"/><stop offset="1" stop-color="#183350"/>
+  </linearGradient>
+  <radialGradient id="gGlow">
+    <stop offset="0" stop-color="#F5D376" stop-opacity="0.75"/><stop offset="1" stop-color="#F5D376" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="pPapyrus" width="80" height="80" patternUnits="userSpaceOnUse">
+    <rect width="80" height="80" fill="none"/>
+    <path d="M0 12H80M0 34H80M0 58H80M0 76H80" stroke="#F6EAD0" stroke-width="1" opacity="0.09"/>
+    <path d="M14 0V80M42 0V80M68 0V80" stroke="#F6EAD0" stroke-width="1" opacity="0.055"/>
+    <path d="M0 24Q20 20 40 24T80 24" fill="none" stroke="#D4A249" stroke-width="1" opacity="0.07"/>
+  </pattern>
+  <pattern id="pStars" width="72" height="66" patternUnits="userSpaceOnUse">
+    <path d="M36 23V43M26 33H46M29 26L43 40M43 26L29 40" stroke="#F5D376" stroke-width="1.6" opacity="0.75"/>
+    <circle cx="12" cy="14" r="1.5" fill="#F6EAD0" opacity="0.8"/>
+    <circle cx="60" cy="52" r="1.4" fill="#D4A249" opacity="0.8"/>
+  </pattern>
+  <pattern id="pBorder" width="120" height="32" patternUnits="userSpaceOnUse">
+    <rect width="120" height="32" fill="#122536"/>
+    <rect y="0" width="120" height="4" fill="#D4A249"/><rect y="28" width="120" height="4" fill="#D4A249"/>
+    <path d="M10 16Q20 4 30 16Q20 28 10 16ZM50 16Q60 4 70 16Q60 28 50 16ZM90 16Q100 4 110 16Q100 28 90 16Z" fill="none" stroke="#F5D376" stroke-width="2"/>
+    <circle cx="40" cy="16" r="3" fill="#A93224"/><circle cx="80" cy="16" r="3" fill="#387570"/>
+  </pattern>
+  <pattern id="pWave" width="120" height="26" patternUnits="userSpaceOnUse">
+    <path d="M0 13Q15 3 30 13T60 13T90 13T120 13" fill="none" stroke="#387570" stroke-width="2" opacity="0.55"/>
+    <path d="M0 22Q15 12 30 22T60 22T90 22T120 22" fill="none" stroke="#D4A249" stroke-width="1.2" opacity="0.35"/>
+  </pattern>
+  <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="mGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10Z" fill="#D4A249"/></marker>
+  <marker id="mRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10Z" fill="#C83728"/></marker>
+  <marker id="mTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10Z" fill="#387570"/></marker>
+</defs>
+<rect x="150" y="52" width="20" height="248" fill="url(#gGold)" stroke="#F6EAD0" stroke-width="2"/>
+<path d="M40 76H280" stroke="#F5D376" stroke-width="9" stroke-linecap="round"/>
+<circle cx="160" cy="76" r="16" fill="url(#gGold)" stroke="#F6EAD0" stroke-width="2"/>
+<path d="M40 76V160M280 76V160" stroke="#D4A249" stroke-width="3"/>
+<path d="M8 160Q40 216 72 160Z" fill="url(#gLapis)" stroke="#F5D376" stroke-width="4"/>
+<path d="M248 160Q280 216 312 160Z" fill="url(#gLapis)" stroke="#F5D376" stroke-width="4"/>
+<path d="M8 160H72M248 160H312" stroke="#F5D376" stroke-width="4"/>
+<path d="M40 140Q32 118 40 104Q48 118 40 140Z" fill="#F6EAD0" stroke="#D4A249" stroke-width="2"/>
+<path d="M280 140Q268 124 280 112Q292 124 280 140Z" fill="#A93224" stroke="#D4A249" stroke-width="2"/>
+<path d="M108 300H212L226 336H94Z" fill="url(#gGold)" stroke="#F6EAD0" stroke-width="3"/>
+<rect x="84" y="336" width="152" height="14" rx="4" fill="#122536" stroke="#D4A249" stroke-width="2"/>
+<path d="M160 52L140 24H180Z" fill="#F5D376"/>
+</svg>

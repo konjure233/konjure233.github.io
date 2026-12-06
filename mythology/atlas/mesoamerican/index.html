@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中美洲文明与神话交互谱系图 (Mesoamerican Pantheon Atlas)</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #171f27;
+    --border: #283542;
+    --ink: #e7edf3;
+    --muted: #93a4b5;
+    --accent: #38bdf8;
+    --olmec: #10b981;
+    --zapotec: #14b8a6;
+    --teo: #f59e0b;
+    --maya: #3b82f6;
+    --kiche: #6366f1;
+    --toltec: #ec4899;
+    --aztec: #ef4444;
+    --pan: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  header { padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+  header h1 { font-size: 16px; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, input, button { background: #0f1419; color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  main { display: flex; flex: 1; overflow: hidden; }
+  #canvas-wrap { flex: 1; position: relative; overflow: hidden; }
+  svg { width: 100%; height: 100%; cursor: grab; }
+  svg:active { cursor: grabbing; }
+  aside { width: 340px; background: var(--panel); border-left: 1px solid var(--border); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #22303d; color: var(--accent); margin-right: 6px; }
+  .card { background: #111820; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .card h3 { font-size: 14px; margin-bottom: 6px; color: var(--accent); }
+  .rel-item { font-size: 12px; padding: 5px 0; border-bottom: 1px dashed #22303d; color: var(--muted); }
+  .rel-item b { color: var(--ink); }
+  .rel-item:last-child { border-bottom: none; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .legend { position: absolute; bottom: 12px; left: 12px; background: rgba(23,31,39,0.92); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 11px; display: flex; flex-wrap: wrap; gap: 10px; max-width: 560px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .node text { pointer-events: none; font-size: 11px; fill: var(--ink); text-anchor: middle; }
+  .node circle { stroke: #0f1419; stroke-width: 2px; cursor: pointer; transition: r 0.15s; }
+  .node.selected circle { stroke: #ffffff; stroke-width: 3px; }
+  .edge { stroke: #475569; stroke-opacity: 0.55; fill: none; }
+  .edge.cognate { stroke-dasharray: 4 3; stroke: #38bdf8; }
+  .edge.highlight { stroke: #facc15; stroke-opacity: 1; stroke-width: 2.2px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>中美洲文明与神话交互谱系图 <span style="font-size:12px;color:var(--muted);font-weight:400;">(52 节点 · 61 关系)</span></h1>
+  </div>
+  <div class="controls">
+    <input id="search" type="text" placeholder="搜索神祇 / 文明 / 概念..." />
+    <select id="traditionFilter">
+      <option value="ALL">全部传统</option>
+      <option value="Olmec">奥尔梅克</option>
+      <option value="Zapotec">萨波特克</option>
+      <option value="Teotihuacan">特奥蒂瓦坎</option>
+      <option value="Maya">玛雅</option>
+      <option value="K'iche' Maya">基切玛雅</option>
+      <option value="Toltec">托尔特克</option>
+      <option value="Aztec">阿兹特克</option>
+      <option value="Pan-Mesoamerican">跨中美洲概念</option>
+    </select>
+    <select id="layerFilter">
+      <option value="ALL">全部层级</option>
+      <option value="core">核心 (core)</option>
+      <option value="variant">变体 (variant)</option>
+      <option value="reference">参考/历史 (reference)</option>
+    </select>
+    <button id="resetBtn">重置视图</button>
+  </div>
+</header>
+<main>
+  <div id="canvas-wrap">
+    <svg id="atlas"></svg>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--olmec)"></i>奥尔梅克</span>
+      <span><i class="dot" style="background:var(--zapotec)"></i>萨波特克</span>
+      <span><i class="dot" style="background:var(--teo)"></i>特奥蒂瓦坎</span>
+      <span><i class="dot" style="background:var(--maya)"></i>玛雅</span>
+      <span><i class="dot" style="background:var(--kiche)"></i>基切玛雅</span>
+      <span><i class="dot" style="background:var(--toltec)"></i>托尔特克</span>
+      <span><i class="dot" style="background:var(--aztec)"></i>阿兹特克</span>
+      <span><i class="dot" style="background:var(--pan)"></i>跨区概念</span>
+      <span style="color:var(--accent)">--- 虚线：同源对应</span>
+    </div>
+  </div>
+  <aside id="sidebar">
+    <div class="card">
+      <h3>使用说明</h3>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;">点击任意节点查看其所属传统、职司领域、上下游关系与一手文献链接；支持拖拽节点与按传统/层级筛选。</p>
+    </div>
+  </aside>
+</main>
+<script>
+const ENTITIES = [{"id": "olmec_civ", "name": "奥尔梅克文明", "native_name": "Olmec", "tradition": "Olmec", "layer": "core", "domain": "母文化 / 约前1200–前400", "sources": ["SRC-BRIT-OLMEC"]}, {"id": "olmec_were_jaguar", "name": "奥尔梅克虎人", "native_name": "Were-jaguar", "tradition": "Olmec", "layer": "core", "domain": "变形美洲虎 / 雨水与萨满王权", "sources": ["SRC-BRIT-WEREJAGUAR"]}, {"id": "olmec_maize_proto", "name": "奥尔梅克早期玉米神", "native_name": "Olmec Maize Deity", "tradition": "Olmec", "layer": "core", "domain": "玉米萌发原型", "sources": ["SRC-BRIT-OLMEC"]}, {"id": "zapotec_civ", "name": "萨波特克（蒙特阿尔班）", "native_name": "Zapotec", "tradition": "Zapotec", "layer": "core", "domain": "早期文字与历法 / 约前500–800", "sources": ["SRC-BRIT-MONTEALBAN"]}, {"id": "zapotec_cocijo", "name": "科西霍", "native_name": "Cocijo", "tradition": "Zapotec", "layer": "core", "domain": "雨水、雷电与闪电", "sources": ["SRC-BRIT-MONTEALBAN"]}, {"id": "teo_civ", "name": "特奥蒂瓦坎", "native_name": "Teotihuacan", "tradition": "Teotihuacan", "layer": "core", "domain": "都市霸权 / 众神诞生圣城", "sources": ["SRC-BRIT-EARLYCLASSIC"]}, {"id": "teo_feathered_serpent", "name": "特奥蒂瓦坎羽蛇神", "native_name": "Teotihuacan Feathered Serpent", "tradition": "Teotihuacan", "layer": "core", "domain": "神庙主神 / 创世与历法", "sources": ["SRC-BRIT-QUETZAL"]}, {"id": "teo_storm_god", "name": "特奥蒂瓦坎暴雨神", "native_name": "Teotihuacan Storm God", "tradition": "Teotihuacan", "layer": "core", "domain": "暴雨与战争符号", "sources": ["SRC-BRIT-TLALOC"]}, {"id": "teo_great_goddess", "name": "特奥蒂瓦坎大女神", "native_name": "Great Goddess of Teotihuacan", "tradition": "Teotihuacan", "layer": "variant", "domain": "水、种子与生命", "sources": ["SRC-BRIT-EARLYCLASSIC"]}, {"id": "spearthrower_owl", "name": "掷矛猫头鹰", "native_name": "Jatz'om Kuy / Spearthrower Owl", "tradition": "Teotihuacan-Maya", "layer": "reference", "domain": "374–439 CE 最高领主 (Kaloomte')", "sources": ["SRC-MESOWEB-STUART"]}, {"id": "sihyaj_kahk", "name": "西亚·卡克", "native_name": "Sihyaj K'ahk'", "tradition": "Teotihuacan-Maya", "layer": "reference", "domain": "378 CE 介入蒂卡尔统帅", "sources": ["SRC-MESOWEB-STUART"]}, {"id": "nun_yax_ayin", "name": "努恩·亚克斯·阿因", "native_name": "Nun Yax Ayin", "tradition": "Maya", "layer": "reference", "domain": "379 CE 蒂卡尔新王朝国王", "sources": ["SRC-MESOWEB-STUART"]}, {"id": "maya_itzamna", "name": "伊察姆纳", "native_name": "Itzamná", "tradition": "Maya", "layer": "core", "domain": "至高天界、文字与历法", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"id": "maya_kukulkan", "name": "库库尔坎", "native_name": "Kukulkan", "tradition": "Maya", "layer": "core", "domain": "尤卡坦羽蛇神 / 奇琴伊察", "sources": ["SRC-LACMA-TULA", "SRC-BRIT-MAYA"]}, {"id": "kiche_qukumatz", "name": "古库马兹", "native_name": "Q'ukumatz", "tradition": "K'iche' Maya", "layer": "core", "domain": "《波波尔·乌》创世羽蛇神", "sources": ["SRC-BRIT-POPOL"]}, {"id": "kiche_hurakan", "name": "胡拉坎", "native_name": "Hurakan", "tradition": "K'iche' Maya", "layer": "core", "domain": "天之心 / 风暴与闪电", "sources": ["SRC-BRIT-POPOL"]}, {"id": "maya_chaac", "name": "恰克", "native_name": "Chaac", "tradition": "Maya", "layer": "core", "domain": "雨水、雷电与农业", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"id": "maya_kinich_ahau", "name": "基尼奇·阿豪", "native_name": "Kinich Ahau", "tradition": "Maya", "layer": "core", "domain": "太阳与白昼王权", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"id": "maya_ix_chel", "name": "伊什切尔", "native_name": "Ix Chel", "tradition": "Maya", "layer": "core", "domain": "月亮、织布、生育与洪水", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"id": "maya_maize_god", "name": "玛雅玉米神", "native_name": "Hun Nal Ye / Ah Mun", "tradition": "Maya", "layer": "core", "domain": "玉米、丰饶与死而复生", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"id": "maya_kawiil", "name": "卡维尔", "native_name": "K'awiil", "tradition": "Maya", "layer": "core", "domain": "闪电、镜额与王朝权杖", "sources": ["SRC-BRIT-MAYA"]}, {"id": "maya_hun_hunahpu", "name": "胡恩·胡纳普", "native_name": "Hun Hunahpu", "tradition": "K'iche' Maya", "layer": "core", "domain": "双子之父 / 冥界遇害与复活", "sources": ["SRC-BRIT-POPOL"]}, {"id": "maya_xquic", "name": "伊什基克", "native_name": "Xquic", "tradition": "K'iche' Maya", "layer": "core", "domain": "冥王之女 / 唾液感孕生双子", "sources": ["SRC-BRIT-POPOL"]}, {"id": "maya_hunahpu", "name": "胡纳普", "native_name": "Hunahpu", "tradition": "K'iche' Maya", "layer": "core", "domain": "英雄双子兄长 / 太阳", "sources": ["SRC-BRIT-POPOL"]}, {"id": "maya_xbalanque", "name": "希巴兰奎", "native_name": "Xbalanque", "tradition": "K'iche' Maya", "layer": "core", "domain": "英雄双子弟弟 / 月亮", "sources": ["SRC-BRIT-POPOL"]}, {"id": "maya_ah_puch", "name": "阿·普奇", "native_name": "Ah Puch", "tradition": "Maya", "layer": "core", "domain": "死亡与第九层冥界", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"id": "maya_xibalba_lords", "name": "西巴尔巴诸王", "native_name": "Hun Came & Vucub Came", "tradition": "K'iche' Maya", "layer": "core", "domain": "冥界西巴尔巴统治者", "sources": ["SRC-BRIT-POPOL"]}, {"id": "maya_ek_chuah", "name": "埃克·楚阿", "native_name": "Ek Chuah", "tradition": "Maya", "layer": "variant", "domain": "商旅、可可与战争", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"id": "maya_bacabs", "name": "巴卡布四神", "native_name": "Bacabs", "tradition": "Maya", "layer": "variant", "domain": "四方撑天者", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"id": "toltec_tula", "name": "托尔特克（图拉）", "native_name": "Toltec / Tollan", "tradition": "Toltec", "layer": "core", "domain": "后古典早期尚武与工艺范式", "sources": ["SRC-BRIT-TOLTEC", "SRC-LACMA-TULA"]}, {"id": "topiltzin_quetzalcoatl", "name": "托皮尔钦·魁札尔科亚特尔", "native_name": "Ce Acatl Topiltzin Quetzalcoatl", "tradition": "Toltec", "layer": "variant", "domain": "托兰祭司王 / 东渡流亡", "sources": ["SRC-BRIT-TOLTEC", "SRC-LACMA-TULA"]}, {"id": "aztec_ometeotl", "name": "奥梅特奥特尔", "native_name": "Ometeotl", "tradition": "Aztec", "layer": "core", "domain": "第十三层天界二元本源", "sources": ["SRC-BRIT-AZTECREL"]}, {"id": "aztec_quetzalcoatl", "name": "魁札尔科亚特尔", "native_name": "Quetzalcoatl", "tradition": "Aztec", "layer": "core", "domain": "风、金星、历法与取骨造人", "sources": ["SRC-BRIT-QUETZAL"]}, {"id": "aztec_tezcatlipoca", "name": "特斯卡特利波卡", "native_name": "Tezcatlipoca", "tradition": "Aztec", "layer": "core", "domain": "夜空、黑曜石镜、命运与美洲虎", "sources": ["SRC-BRIT-AZTECREL"]}, {"id": "aztec_huitzilopochtli", "name": "维齐洛波奇特利", "native_name": "Huitzilopochtli", "tradition": "Aztec", "layer": "core", "domain": "墨西加太阳与战争主神", "sources": ["SRC-BRIT-HUITZ"]}, {"id": "aztec_tlaloc", "name": "特拉洛克", "native_name": "Tlaloc", "tradition": "Aztec", "layer": "core", "domain": "雨水、雷电与特拉洛坎乐园", "sources": ["SRC-BRIT-TLALOC"]}, {"id": "aztec_chalchiuhtlicue", "name": "查尔奇乌特利奎", "native_name": "Chalchiuhtlicue", "tradition": "Aztec", "layer": "core", "domain": "江河湖泊与第四水太阳", "sources": ["SRC-WHE-FLORENTINE"]}, {"id": "aztec_tonatiuh", "name": "托纳蒂乌", "native_name": "Tonatiuh", "tradition": "Aztec", "layer": "core", "domain": "第五太阳纪太阳神本体", "sources": ["SRC-BRIT-AZTECREL", "SRC-SMARTHISTORY-CAL"]}, {"id": "aztec_nanahuatzin", "name": "纳纳瓦钦", "native_name": "Nanahuatzin", "tradition": "Aztec", "layer": "core", "domain": "投火化日的卑微神明", "sources": ["SRC-BRIT-AZTECREL"]}, {"id": "aztec_coatlicue", "name": "科阿特利奎", "native_name": "Coatlicue", "tradition": "Aztec", "layer": "core", "domain": "蛇裙大地母神", "sources": ["SRC-WHE-FLORENTINE"]}, {"id": "aztec_coyolxauhqui", "name": "科约尔沙乌基", "native_name": "Coyolxauhqui", "tradition": "Aztec", "layer": "core", "domain": "月亮女神 / 蛇山被肢解", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"id": "aztec_tlaltecuhtli", "name": "特拉尔特库特利", "native_name": "Tlaltecuhtli", "tradition": "Aztec", "layer": "core", "domain": "大地海怪 / 吞噬鲜血", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"id": "aztec_xipe_totec", "name": "西佩·托特克", "native_name": "Xipe Totec", "tradition": "Aztec", "layer": "core", "domain": "春季萌芽、剥皮仪式与金匠", "sources": ["SRC-BRIT-AZTECREL"]}, {"id": "aztec_centeotl", "name": "森特奥特尔", "native_name": "Centeotl", "tradition": "Aztec", "layer": "core", "domain": "男性玉米神", "sources": ["SRC-BRIT-AZTECREL"]}, {"id": "aztec_chicomecoatl", "name": "奇科梅科阿特尔", "native_name": "Chicomecoatl", "tradition": "Aztec", "layer": "variant", "domain": "七蛇谷物丰饶女神", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"id": "aztec_tlazolteotl", "name": "特拉索尔特奥特尔", "native_name": "Tlazolteotl", "tradition": "Aztec", "layer": "core", "domain": "秽土、生育与忏悔女神", "sources": ["SRC-SMARTHISTORY-CAL", "SRC-SMARTHISTORY-BORGIA"]}, {"id": "aztec_mictlantecuhtli", "name": "米克特兰特库特利", "native_name": "Mictlantecuhtli", "tradition": "Aztec", "layer": "core", "domain": "冥界米克特兰之主", "sources": ["SRC-BRIT-QUETZAL"]}, {"id": "aztec_xolotl", "name": "朔洛特尔", "native_name": "Xolotl", "tradition": "Aztec", "layer": "variant", "domain": "晚星、双胞胎与冥界向导", "sources": ["SRC-BRIT-QUETZAL"]}, {"id": "concept_calendar_round", "name": "52年历法轮", "native_name": "Calendar Round (260×365)", "tradition": "Pan-Mesoamerican", "layer": "reference", "domain": "神圣历与太阳历啮合周期", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"id": "concept_long_count", "name": "玛雅长纪历", "native_name": "Long Count", "tradition": "Maya / Isthmian", "layer": "reference", "domain": "线性连续纪年体系", "sources": ["SRC-SMARTHISTORY-CAL", "SRC-BRIT-MAYA"]}, {"id": "concept_ballgame", "name": "神圣球赛", "native_name": "Mesoamerican Ballgame", "tradition": "Pan-Mesoamerican", "layer": "reference", "domain": "宇宙博弈与献祭空间", "sources": ["SRC-MET-BALLGAME"]}, {"id": "concept_tollan", "name": "托兰正统范式", "native_name": "Tollan / Puh", "tradition": "Pan-Mesoamerican", "layer": "reference", "domain": "跨文明圣城合法性追认", "sources": ["SRC-MESOWEB-STUART", "SRC-LACMA-TULA"]}];
+const RELATIONS = [{"source": "olmec_civ", "target": "olmec_were_jaguar", "type": "venerates", "label": "核心图腾崇拜", "sources": ["SRC-BRIT-OLMEC"]}, {"source": "olmec_civ", "target": "olmec_maize_proto", "type": "venerates", "label": "玉米神原型", "sources": ["SRC-BRIT-OLMEC"]}, {"source": "olmec_civ", "target": "zapotec_civ", "type": "cultural_precursor", "label": "母文化辐射（文字与玉米）", "sources": ["SRC-BRIT-MESO"]}, {"source": "olmec_civ", "target": "teo_civ", "type": "cultural_precursor", "label": "贸易网络与台基建筑", "sources": ["SRC-BRIT-OLMEC"]}, {"source": "olmec_civ", "target": "concept_ballgame", "type": "originates", "label": "El Manatí 早期橡胶球", "sources": ["SRC-MET-BALLGAME"]}, {"source": "olmec_maize_proto", "target": "maya_maize_god", "type": "cognate_proto", "label": "玉米神母题延续", "sources": ["SRC-BRIT-OLMEC"]}, {"source": "zapotec_civ", "target": "zapotec_cocijo", "type": "venerates", "label": "雨雷主神崇拜", "sources": ["SRC-BRIT-MONTEALBAN"]}, {"source": "zapotec_cocijo", "target": "maya_chaac", "type": "cognate_deity", "label": "跨传统雨神对应", "sources": ["SRC-BRIT-MONTEALBAN"]}, {"source": "zapotec_cocijo", "target": "aztec_tlaloc", "type": "cognate_deity", "label": "跨传统雨神对应", "sources": ["SRC-BRIT-TLALOC"]}, {"source": "teo_civ", "target": "teo_feathered_serpent", "type": "venerates", "label": "羽蛇神庙献祭崇拜", "sources": ["SRC-BRIT-QUETZAL"]}, {"source": "teo_civ", "target": "teo_storm_god", "type": "venerates", "label": "护目暴雨神崇拜", "sources": ["SRC-BRIT-TLALOC"]}, {"source": "teo_civ", "target": "teo_great_goddess", "type": "venerates", "label": "特潘蒂特拉壁画主神", "sources": ["SRC-BRIT-EARLYCLASSIC"]}, {"source": "teo_civ", "target": "concept_tollan", "type": "exemplifies", "label": "普赫（Puh）圣城原型", "sources": ["SRC-MESOWEB-STUART"]}, {"source": "spearthrower_owl", "target": "sihyaj_kahk", "type": "political_sanction", "label": "授权 378 CE 远征", "sources": ["SRC-MESOWEB-STUART"]}, {"source": "spearthrower_owl", "target": "nun_yax_ayin", "type": "parent_child", "label": "父子关系（蒂卡尔 31 号碑）", "sources": ["SRC-MESOWEB-STUART"]}, {"source": "sihyaj_kahk", "target": "nun_yax_ayin", "type": "political_overlord", "label": "监护登基（y-ajaw）", "sources": ["SRC-MESOWEB-STUART"]}, {"source": "teo_storm_god", "target": "aztec_tlaloc", "type": "iconographic_precursor", "label": "护目獠牙视觉直接传承", "sources": ["SRC-BRIT-TLALOC"]}, {"source": "teo_feathered_serpent", "target": "aztec_quetzalcoatl", "type": "cognate_proto", "label": "羽蛇神前驱原型", "sources": ["SRC-BRIT-QUETZAL"]}, {"source": "teo_feathered_serpent", "target": "maya_kukulkan", "type": "cognate_proto", "label": "跨区羽蛇信仰前驱", "sources": ["SRC-BRIT-QUETZAL"]}, {"source": "maya_itzamna", "target": "maya_kinich_ahau", "type": "theological_link", "label": "天界与太阳神联结", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"source": "maya_itzamna", "target": "maya_ix_chel", "type": "spouse_pair", "label": "老祖神与月水女神配偶", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"source": "maya_kukulkan", "target": "kiche_qukumatz", "type": "cognate_deity", "label": "尤卡坦与基切羽蛇对应", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"source": "maya_kukulkan", "target": "aztec_quetzalcoatl", "type": "cognate_deity", "label": "跨传统羽蛇神对应", "sources": ["SRC-BRIT-MAYA"]}, {"source": "kiche_qukumatz", "target": "kiche_hurakan", "type": "creation_partner", "label": "言说创世与造人搭档", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_chaac", "target": "aztec_tlaloc", "type": "cognate_deity", "label": "跨传统雨神对应", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"source": "maya_kinich_ahau", "target": "aztec_tonatiuh", "type": "cognate_deity", "label": "跨传统太阳神对应", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"source": "maya_maize_god", "target": "maya_hun_hunahpu", "type": "narrative_identification", "label": "玉米神与双子之父叠合", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_maize_god", "target": "aztec_centeotl", "type": "cognate_deity", "label": "跨传统玉米神对应", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"source": "maya_kawiil", "target": "aztec_tezcatlipoca", "type": "morphological_parallel", "label": "冒烟镜与蛇足形态对照", "sources": ["SRC-BRIT-MAYA"]}, {"source": "maya_hun_hunahpu", "target": "maya_hunahpu", "type": "non_ordinary_birth", "label": "头颅唾液感孕生子", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_hun_hunahpu", "target": "maya_xbalanque", "type": "non_ordinary_birth", "label": "头颅唾液感孕生子", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_xquic", "target": "maya_hunahpu", "type": "parent_child", "label": "母子关系", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_xquic", "target": "maya_xbalanque", "type": "parent_child", "label": "母子关系", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_hunahpu", "target": "maya_xbalanque", "type": "twin_pair", "label": "英雄双子兄弟", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_hunahpu", "target": "maya_xibalba_lords", "type": "cosmic_adversary", "label": "西巴尔巴球赛智胜冥王", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_xbalanque", "target": "maya_xibalba_lords", "type": "cosmic_adversary", "label": "联合献祭斩首冥王", "sources": ["SRC-BRIT-POPOL"]}, {"source": "maya_xibalba_lords", "target": "concept_ballgame", "type": "ritual_arena", "label": "冥界球赛试炼场", "sources": ["SRC-MET-BALLGAME"]}, {"source": "maya_ah_puch", "target": "aztec_mictlantecuhtli", "type": "cognate_deity", "label": "跨传统骷髅冥王对应", "sources": ["SRC-BRIT-COSMOLOGY"]}, {"source": "toltec_tula", "target": "maya_kukulkan", "type": "regional_interaction", "label": "图拉–奇琴伊察双向互动", "sources": ["SRC-LACMA-TULA"]}, {"source": "toltec_tula", "target": "topiltzin_quetzalcoatl", "type": "legendary_ruler", "label": "托兰祭司王传说", "sources": ["SRC-BRIT-TOLTEC"]}, {"source": "topiltzin_quetzalcoatl", "target": "aztec_quetzalcoatl", "type": "historical_overlay", "label": "人间王权与神格叠加", "sources": ["SRC-BRIT-QUETZAL"]}, {"source": "topiltzin_quetzalcoatl", "target": "aztec_tezcatlipoca", "type": "cosmic_adversary", "label": "照镜灌酒诱使其流亡", "sources": ["SRC-BRIT-TOLTEC"]}, {"source": "aztec_ometeotl", "target": "aztec_quetzalcoatl", "type": "parent_child", "label": "二元至高神所生四创世神之一", "sources": ["SRC-BRIT-AZTECREL"]}, {"source": "aztec_ometeotl", "target": "aztec_tezcatlipoca", "type": "parent_child", "label": "二元至高神所生四创世神之一", "sources": ["SRC-BRIT-AZTECREL"]}, {"source": "aztec_ometeotl", "target": "aztec_huitzilopochtli", "type": "parent_child", "label": "二元至高神所生四创世神之一", "sources": ["SRC-BRIT-AZTECREL"]}, {"source": "aztec_ometeotl", "target": "aztec_xipe_totec", "type": "parent_child", "label": "二元至高神所生四创世神之一", "sources": ["SRC-BRIT-AZTECREL"]}, {"source": "aztec_quetzalcoatl", "target": "aztec_tezcatlipoca", "type": "creation_adversary", "label": "五个太阳纪合作与宿敌", "sources": ["SRC-BRIT-QUETZAL"]}, {"source": "aztec_quetzalcoatl", "target": "aztec_tlaltecuhtli", "type": "creation_act", "label": "共撕大地海怪造天地", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"source": "aztec_tezcatlipoca", "target": "aztec_tlaltecuhtli", "type": "creation_act", "label": "共撕大地海怪造天地（断足）", "sources": ["SRC-BRIT-AZTECREL"]}, {"source": "aztec_quetzalcoatl", "target": "aztec_mictlantecuhtli", "type": "cosmic_adversary", "label": "深入冥界取回人类骨骸", "sources": ["SRC-BRIT-QUETZAL"]}, {"source": "aztec_quetzalcoatl", "target": "aztec_xolotl", "type": "twin_pair", "label": "晨星与晚星双生对应", "sources": ["SRC-BRIT-QUETZAL"]}, {"source": "aztec_nanahuatzin", "target": "aztec_tonatiuh", "type": "transformation", "label": "在特奥蒂瓦坎投火化为第五太阳", "sources": ["SRC-BRIT-AZTECREL"]}, {"source": "teo_civ", "target": "aztec_tonatiuh", "type": "sacred_origin_site", "label": "第五太阳诞生之地", "sources": ["SRC-BRIT-AZTECREL"]}, {"source": "aztec_coatlicue", "target": "aztec_huitzilopochtli", "type": "non_ordinary_birth", "label": "蛇山感羽毛而生", "sources": ["SRC-WHE-FLORENTINE"]}, {"source": "aztec_coatlicue", "target": "aztec_coyolxauhqui", "type": "parent_child", "label": "母女关系", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"source": "aztec_huitzilopochtli", "target": "aztec_coyolxauhqui", "type": "cosmic_adversary", "label": "蛇山斩首肢解月亮姐姐", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"source": "aztec_tlaloc", "target": "aztec_chalchiuhtlicue", "type": "spouse_pair", "label": "雨神与水神配偶/同源", "sources": ["SRC-WHE-FLORENTINE"]}, {"source": "aztec_tlaloc", "target": "aztec_huitzilopochtli", "type": "temple_pairing", "label": "大神庙南北双神祠并祀", "sources": ["SRC-BRIT-HUITZ"]}, {"source": "aztec_tonatiuh", "target": "concept_calendar_round", "type": "calendrical_anchor", "label": "太阳石中央第五纪主宰", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"source": "aztec_tlazolteotl", "target": "concept_calendar_round", "type": "calendrical_patron", "label": "260天历第13旬期主神", "sources": ["SRC-SMARTHISTORY-CAL"]}, {"source": "concept_calendar_round", "target": "concept_long_count", "type": "calendrical_system", "label": "循环历与线性长纪历并行", "sources": ["SRC-SMARTHISTORY-CAL"]}];
+const SOURCES = {"SRC-BRIT-MESO": {"title": "Britannica: Mesoamerican civilization", "url": "https://www.britannica.com/topic/Mesoamerican-civilization", "layer": "encyclopedia_synthesis", "read_depth": "full_page"}, "SRC-BRIT-OLMEC": {"title": "Britannica: Olmec", "url": "https://www.britannica.com/topic/Olmec", "layer": "encyclopedia_synthesis", "read_depth": "full_page"}, "SRC-BRIT-WEREJAGUAR": {"title": "Britannica: Were-jaguar", "url": "https://www.britannica.com/art/were-jaguar", "layer": "encyclopedia_synthesis", "read_depth": "search_snippet"}, "SRC-BRIT-MONTEALBAN": {"title": "Britannica: Monte Alban", "url": "https://www.britannica.com/place/Monte-Alban", "layer": "encyclopedia_synthesis", "read_depth": "search_snippet"}, "SRC-BRIT-EARLYCLASSIC": {"title": "Britannica: Pre-Columbian civilizations - Early Classic period", "url": "https://www.britannica.com/topic/pre-Columbian-civilizations/Early-Classic-period-100-600-ce", "layer": "encyclopedia_synthesis", "read_depth": "search_snippet"}, "SRC-BRIT-COSMOLOGY": {"title": "Britannica: Pre-Columbian civilizations - Cosmology, Mythology, Rituals", "url": "https://www.britannica.com/topic/pre-Columbian-civilizations/Cosmology", "layer": "academic_encyclopedia", "read_depth": "full_page"}, "SRC-BRIT-POSTCLASSIC": {"title": "Britannica: Pre-Columbian civilizations - Postclassic remains", "url": "https://www.britannica.com/topic/pre-Columbian-civilizations/Archaeological-remains-of-Postclassic-civilization", "layer": "academic_encyclopedia", "read_depth": "full_page"}, "SRC-BRIT-MAYA": {"title": "Britannica: Maya", "url": "https://www.britannica.com/topic/Maya-people", "layer": "academic_encyclopedia", "read_depth": "full_page"}, "SRC-BRIT-POPOL": {"title": "Britannica: Popol Vuh", "url": "https://www.britannica.com/topic/Popol-Vuh", "layer": "academic_encyclopedia", "read_depth": "full_page"}, "SRC-BRIT-MAYACREATION": {"title": "Britannica: Maya creation stories (earth, wood, and corn)", "url": "https://www.britannica.com/art/How-did-Maya-creation-stories-describe-people-made-from-earth-wood-and-corn", "layer": "academic_encyclopedia", "read_depth": "search_snippet"}, "SRC-BRIT-TOLTEC": {"title": "Britannica: Toltec", "url": "https://www.britannica.com/topic/Toltec", "layer": "academic_encyclopedia", "read_depth": "search_snippet"}, "SRC-BRIT-TULA": {"title": "Britannica: Tula (ancient city, Mexico)", "url": "https://www.britannica.com/place/Tula-ancient-city-Mexico", "layer": "academic_encyclopedia", "read_depth": "search_snippet"}, "SRC-BRIT-AZTEC": {"title": "Britannica: Aztec", "url": "https://www.britannica.com/topic/Aztec", "layer": "academic_encyclopedia", "read_depth": "search_snippet"}, "SRC-BRIT-AZTECREL": {"title": "Britannica: Aztec religion", "url": "https://www.britannica.com/topic/Aztec-religion", "layer": "academic_encyclopedia", "read_depth": "search_snippet"}, "SRC-BRIT-QUETZAL": {"title": "Britannica: Quetzalcoatl", "url": "https://www.britannica.com/topic/Quetzalcoatl", "layer": "academic_encyclopedia", "read_depth": "search_snippet"}, "SRC-BRIT-TLALOC": {"title": "Britannica: Tlaloc", "url": "https://www.britannica.com/topic/Tlaloc", "layer": "academic_encyclopedia", "read_depth": "search_snippet"}, "SRC-BRIT-HUITZ": {"title": "Britannica: Huitzilopochtli", "url": "https://www.britannica.com/topic/Huitzilopochtli", "layer": "academic_encyclopedia", "read_depth": "search_snippet"}, "SRC-MESOWEB-STUART": {"title": "David Stuart: The Arrival of Strangers (Mesoweb/PARI)", "url": "https://www.mesoweb.com/pari/publications/news_archive/25/strangers/strangers.html", "layer": "epigraphic_research", "read_depth": "full_page"}, "SRC-MET-BALLGAME": {"title": "The Metropolitan Museum of Art: The Mesoamerican Ballgame", "url": "https://www.metmuseum.org/essays/the-mesoamerican-ballgame", "layer": "museum_essay", "read_depth": "full_page"}, "SRC-SMARTHISTORY-CAL": {"title": "Smarthistory: The Mesoamerican Calendar", "url": "https://smarthistory.org/mesoamerican-calendar/", "layer": "art_history_essay", "read_depth": "full_page"}, "SRC-SMARTHISTORY-BORGIA": {"title": "Smarthistory: Codex Borgia", "url": "https://smarthistory.org/codex-borgia/", "layer": "art_history_essay", "read_depth": "search_snippet"}, "SRC-LACMA-TULA": {"title": "LACMA: The World of Tula and Chichen Itza", "url": "https://www.lacma.org/world-tula-and-chichen-itza", "layer": "museum_exhibition", "read_depth": "full_page"}, "SRC-WHE-FLORENTINE": {"title": "World History Encyclopedia: Florentine Codex", "url": "https://www.worldhistory.org/Florentine_Codex/", "layer": "academic_encyclopedia", "read_depth": "full_page"}, "SRC-LOC-DRESDEN": {"title": "Library of Congress: The Dresden Codex", "url": "https://www.loc.gov/resource/gdcwdl.wdl_11621/?sp=1", "layer": "primary_digital_facsimile", "read_depth": "catalog_entry"}};
+
+const COLORS = {
+  "Olmec": "#10b981",
+  "Zapotec": "#14b8a6",
+  "Teotihuacan": "#f59e0b",
+  "Teotihuacan-Maya": "#fb923c",
+  "Maya": "#3b82f6",
+  "K'iche' Maya": "#6366f1",
+  "Toltec": "#ec4899",
+  "Aztec": "#ef4444",
+  "Pan-Mesoamerican": "#a855f7",
+  "Maya / Isthmian": "#a855f7"
+};
+
+const svg = document.getElementById("atlas");
+const wrap = document.getElementById("canvas-wrap");
+let width = wrap.clientWidth || 960;
+let height = wrap.clientHeight || 640;
+
+const traditionOrder = ["Olmec", "Zapotec", "Teotihuacan", "Teotihuacan-Maya", "Maya", "K'iche' Maya", "Toltec", "Aztec", "Pan-Mesoamerican", "Maya / Isthmian"];
+const nodes = ENTITIES.map((e, i) => {
+  const col = Math.max(0, traditionOrder.indexOf(e.tradition));
+  const x = 90 + (col / (traditionOrder.length - 1)) * (width - 180) + (Math.random() - 0.5) * 40;
+  const y = 70 + ((i * 73) % (height - 140));
+  return { ...e, x, y, vx: 0, vy: 0 };
+});
+const nodeMap = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+let selectedId = null;
+let panX = 0, panY = 0, scale = 1;
+
+function render() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const tf = document.getElementById("traditionFilter").value;
+  const lf = document.getElementById("layerFilter").value;
+
+  const visible = new Set(nodes.filter(n => {
+    if (tf !== "ALL" && !n.tradition.includes(tf)) return false;
+    if (lf !== "ALL" && n.layer !== lf) return false;
+    if (q && !(n.name + " " + n.native_name + " " + n.domain).toLowerCase().includes(q)) return false;
+    return true;
+  }).map(n => n.id));
+
+  svg.innerHTML = "";
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("transform", `translate(${panX},${panY}) scale(${scale})`);
+  svg.appendChild(g);
+
+  RELATIONS.forEach(r => {
+    if (!visible.has(r.source) || !visible.has(r.target)) return;
+    const s = nodeMap[r.source], t = nodeMap[r.target];
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", s.x); line.setAttribute("y1", s.y);
+    line.setAttribute("x2", t.x); line.setAttribute("y2", t.y);
+    let cls = "edge";
+    if (r.type.includes("cognate")) cls += " cognate";
+    if (selectedId && (r.source === selectedId || r.target === selectedId)) cls += " highlight";
+    line.setAttribute("class", cls);
+    g.appendChild(line);
+  });
+
+  nodes.forEach(n => {
+    if (!visible.has(n.id)) return;
+    const ng = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    ng.setAttribute("class", "node" + (n.id === selectedId ? " selected" : ""));
+    ng.setAttribute("transform", `translate(${n.x},${n.y})`);
+
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", n.layer === "core" ? 13 : 9);
+    c.setAttribute("fill", COLORS[n.tradition] || "#64748b");
+    ng.appendChild(c);
+
+    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    txt.setAttribute("y", 24);
+    txt.textContent = n.name;
+    ng.appendChild(txt);
+
+    let dragging = false;
+    ng.addEventListener("mousedown", ev => {
+      ev.stopPropagation();
+      dragging = true;
+      const move = me => {
+        if (!dragging) return;
+        n.x += me.movementX / scale;
+        n.y += me.movementY / scale;
+        render();
+      };
+      const up = () => {
+        dragging = false;
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("mouseup", up);
+      };
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+    });
+
+    ng.addEventListener("click", () => {
+      selectedId = n.id;
+      showSidebar(n);
+      render();
+    });
+    g.appendChild(ng);
+  });
+}
+
+function showSidebar(n) {
+  const sb = document.getElementById("sidebar");
+  const rels = RELATIONS.filter(r => r.source === n.id || r.target === n.id);
+  const srcHtml = (n.sources || []).map(k => {
+    const s = SOURCES[k];
+    return s ? `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title}</a></li>` : `<li>${k}</li>`;
+  }).join("");
+
+  const relHtml = rels.map(r => {
+    const other = nodeMap[r.source === n.id ? r.target : r.source];
+    const dir = r.source === n.id ? "→" : "←";
+    return `<div class="rel-item">${dir} <b>${other ? other.name : r.target}</b> (${r.type}): ${r.label}</div>`;
+  }).join("");
+
+  sb.innerHTML = `
+    <div class="card">
+      <div><span class="badge">${n.tradition}</span><span class="badge">${n.layer}</span></div>
+      <h2 style="font-size:17px;margin:8px 0 4px;">${n.name}</h2>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${n.native_name}</div>
+      <p style="font-size:13px;line-height:1.5;">${n.domain}</p>
+    </div>
+    <div class="card">
+      <h3>关联关系 (${rels.length})</h3>
+      ${relHtml || "<div class='rel-item'>暂无关联</div>"}
+    </div>
+    <div class="card">
+      <h3>文献出处</h3>
+      <ul style="padding-left:16px;font-size:12px;line-height:1.6;">${srcHtml}</ul>
+    </div>
+  `;
+}
+
+// Simple force relax on load
+for (let step = 0; step < 60; step++) {
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[j].x - nodes[i].x, dy = nodes[j].y - nodes[i].y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < 85) {
+        const f = (85 - d) * 0.08;
+        nodes[i].x -= (dx / d) * f; nodes[i].y -= (dy / d) * f;
+        nodes[j].x += (dx / d) * f; nodes[j].y += (dy / d) * f;
+      }
+    }
+  }
+  RELATIONS.forEach(r => {
+    const s = nodeMap[r.source], t = nodeMap[r.target];
+    if (!s || !t) return;
+    const dx = t.x - s.x, dy = t.y - s.y;
+    const d = Math.hypot(dx, dy) || 1;
+    if (d > 140) {
+      const f = (d - 140) * 0.015;
+      s.x += (dx / d) * f; s.y += (dy / d) * f;
+      t.x -= (dx / d) * f; t.y -= (dy / d) * f;
+    }
+  });
+  nodes.forEach(n => {
+    n.x = Math.max(60, Math.min(width - 60, n.x));
+    n.y = Math.max(50, Math.min(height - 50, n.y));
+  });
+}
+
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("traditionFilter").addEventListener("change", render);
+document.getElementById("layerFilter").addEventListener("change", render);
+document.getElementById("resetBtn").addEventListener("click", () => {
+  panX = 0; panY = 0; scale = 1; selectedId = null;
+  document.getElementById("search").value = "";
+  document.getElementById("traditionFilter").value = "ALL";
+  document.getElementById("layerFilter").value = "ALL";
+  render();
+});
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  scale = Math.max(0.4, Math.min(2.5, scale * (e.deltaY < 0 ? 1.08 : 0.92)));
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

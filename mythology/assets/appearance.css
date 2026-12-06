@@ -1,0 +1,293 @@
+:root {
+  --page: #f3ead6;
+  --masthead: #f8f0dd;
+  --panel: #fbf3e3;
+  --line: #c9ad7e;
+  --line-soft: #ddc9a5;
+  --ink: #292138;
+  --text: #3f3027;
+  --muted: #6f5843;
+  --gold: #8e4a17;
+  --action: #25417b;
+  --action-ink: #fff4db;
+  --action-hover: #152c5f;
+  --hover: #f1e1bf;
+  --map: #172c55;
+  --map-land: #c99d64;
+  --map-coastline: #f1c783;
+  --map-lakes: #6d666b;
+  --map-graticule: #758aac61;
+  --map-outline: transparent;
+  --map-region-line: #6c4736;
+  --map-region-hover-fill: #ffe4a039;
+  --map-region-hover-stroke: #f8dc9d;
+  --map-region-selected-fill: #ffd5825c;
+  --map-region-selected-stroke: #ffe5a1;
+  --map-region-leader: #ffe6ad;
+  --map-gold: #f1c781;
+  --map-gold-muted: #aa713b;
+  --pin-bg: #192b51f5;
+  --pin-stroke: #e9bf82a0;
+  --pin-ink: #fff3dc;
+  --pin-mark: #f1c781;
+  --pin-active: #ffdb99;
+  --pin-active-ink: #322128;
+  --sea-edge: #0c1b3e;
+  --sea-glow: #32598d;
+  --sun-halo: #e3a85d65;
+  --emblem-light: #ffe1a3;
+  --emblem-shade: #bc7e44;
+  --emblem-shadow: #744618;
+  --popup-shadow: #38281628;
+  --body-light: #fffaec9e;
+}
+
+:root[data-mode="night"] {
+  color-scheme: dark;
+  --page: #141b31;
+  --masthead: #1a233c;
+  --panel: #1e2943;
+  --line: #77664e;
+  --line-soft: #47485a;
+  --ink: #fff0d5;
+  --text: #ede0c9;
+  --muted: #cbb99d;
+  --gold: #f1c987;
+  --action: #ebc181;
+  --action-ink: #302319;
+  --action-hover: #ffda99;
+  --hover: #283853;
+  --map: #121d3c;
+  --map-land: #465881;
+  --map-coastline: #bea477;
+  --map-lakes: #29365a;
+  --map-graticule: #65708d70;
+  --map-region-line: #bcc2d2;
+  --map-region-hover-fill: #e6c39936;
+  --map-region-hover-stroke: #f0c68e;
+  --map-region-selected-fill: #edbd7561;
+  --map-region-selected-stroke: #ffdc91;
+  --map-region-leader: #ffe1ac;
+  --map-gold: #f2cb89;
+  --map-gold-muted: #9d7681;
+  --pin-bg: #161f3cf5;
+  --pin-stroke: #d9ad7978;
+  --pin-ink: #fff0d8;
+  --pin-mark: #f2cb89;
+  --pin-active: #ffda90;
+  --pin-active-ink: #241c29;
+  --sea-edge: #0d132a;
+  --sea-glow: #344075;
+  --sun-halo: #a677ab5c;
+  --emblem-light: #f9d899;
+  --emblem-shade: #a27675;
+  --emblem-shadow: #695068;
+  --popup-shadow: #0710207a;
+  --body-light: #35436861;
+}
+
+:root[data-skin="plain"] {
+  --page: #edf0ee;
+  --masthead: #f7f8f5;
+  --panel: #fcfcfa;
+  --line: #b9c9c3;
+  --line-soft: #dce4e0;
+  --ink: #1f332d;
+  --text: #294239;
+  --muted: #53675d;
+  --gold: #306550;
+  --action: #2c654e;
+  --action-ink: #f6fbf6;
+  --action-hover: #194c37;
+  --hover: #e8f0eb;
+  --map: #e4eeea;
+  --map-land: #a1baab;
+  --map-coastline: #5e8271;
+  --map-lakes: #d3e3da;
+  --map-graticule: #a7beb180;
+  --map-region-line: #537d6d;
+  --map-region-hover-fill: #163c2240;
+  --map-region-hover-stroke: #426955;
+  --map-region-selected-fill: #24705447;
+  --map-region-selected-stroke: #2e624e;
+  --map-region-leader: #325d4d;
+  --map-gold: #34654f;
+  --map-gold-muted: #87a894;
+  --pin-bg: #f9fbf7f5;
+  --pin-stroke: #698f7e;
+  --pin-ink: #284d3d;
+  --pin-mark: #448367;
+  --pin-active: #286048;
+  --pin-active-ink: #f6faf5;
+  --popup-shadow: #25413925;
+  --body-light: #ffffff90;
+}
+
+:root[data-skin="plain"][data-mode="night"] {
+  --page: #171c22;
+  --masthead: #20272d;
+  --panel: #242d33;
+  --line: #4a5b62;
+  --line-soft: #38464d;
+  --ink: #eaf2ee;
+  --text: #dde9e3;
+  --muted: #a6b9b1;
+  --gold: #a4dec2;
+  --action: #99cdb4;
+  --action-ink: #132920;
+  --action-hover: #b8e6d0;
+  --hover: #34434a;
+  --map: #192a32;
+  --map-land: #4d706a;
+  --map-coastline: #85a99c;
+  --map-lakes: #334f55;
+  --map-graticule: #5a7c7c88;
+  --map-region-line: #afcbc1;
+  --map-region-hover-fill: #a7d8c04d;
+  --map-region-hover-stroke: #c2e9d5;
+  --map-region-selected-fill: #a2d9bb55;
+  --map-region-selected-stroke: #c5f4da;
+  --map-region-leader: #c2e9d5;
+  --map-gold: #a4dec2;
+  --map-gold-muted: #608879;
+  --pin-bg: #1c3438f5;
+  --pin-stroke: #658e80;
+  --pin-ink: #e1f0e7;
+  --pin-mark: #a4dec2;
+  --pin-active: #b0e8cd;
+  --pin-active-ink: #183329;
+  --popup-shadow: #030e1280;
+  --body-light: #37495044;
+}
+
+body {
+  background: radial-gradient(ellipse at 50% 0, var(--body-light), transparent 45rem), var(--page);
+}
+.masthead { box-shadow: 0 3px 13px var(--popup-shadow); }
+.appearance { flex: none; position: relative; }
+.appearance-trigger {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--gold);
+  cursor: pointer;
+}
+.appearance-trigger::-webkit-details-marker { display: none; }
+.appearance-trigger:hover, .appearance[open] .appearance-trigger { background: var(--hover); border-color: var(--gold); }
+.clothing-icon { position: relative; width: 22px; height: 22px; }
+.clothing-icon::before, .clothing-icon::after { content: ""; position: absolute; inset: 0; }
+.clothing-icon::before {
+  background: currentColor;
+  clip-path: polygon(33% 4%, 45% 7%, 50% 14%, 55% 7%, 67% 4%, 98% 28%, 82% 52%, 73% 47%, 73% 95%, 27% 95%, 27% 47%, 18% 52%, 2% 28%);
+}
+.clothing-icon::after {
+  background: var(--panel);
+  clip-path: polygon(34% 13%, 42% 15%, 50% 26%, 58% 15%, 66% 13%, 86% 30%, 79% 42%, 65% 33%, 65% 87%, 35% 87%, 35% 33%, 21% 42%, 14% 30%);
+}
+.appearance-trigger:hover .clothing-icon::after, .appearance[open] .clothing-icon::after { background: var(--hover); }
+.appearance-popover {
+  position: absolute;
+  z-index: 15;
+  inset: calc(100% + 11px) 0 auto auto;
+  width: min(17rem, calc(100vw - 28px));
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 8px 28px var(--popup-shadow);
+  font-size: 14px;
+}
+.appearance-options { padding: 0; border: 0; margin: 0 0 11px; min-width: 0; }
+.appearance-options legend { color: var(--muted); padding: 0 0 4px; }
+.appearance-choices { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.appearance-choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.appearance-choices label:hover { border-color: var(--gold); }
+.appearance-choices label:has(input:checked) { background: var(--hover); border-color: var(--gold); font-weight: 700; }
+.appearance-choices label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.appearance-choices input { position: absolute; margin: 0; width: 1px; height: 1px; opacity: 0; }
+.skin-swatch { display: inline-block; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.egyptian-swatch { background: linear-gradient(135deg, #25417b 0 50%, #d4a765 50%); }
+.plain-swatch { background: linear-gradient(135deg, #537d6d 0 50%, #d0dfd7 50%); }
+.motion-option { display: flex; align-items: center; justify-content: space-between; min-height: 36px; border-top: 1px solid var(--line-soft); padding-top: 7px; cursor: pointer; }
+.motion-option input { width: 17px; height: 17px; margin: 0 3px 0 0; accent-color: var(--action); }
+
+.egyptian-light, .egyptian-emblem { display: none; }
+:root[data-skin="egyptian"] {
+  --map-surface: radial-gradient(ellipse at 53% 22%, var(--sea-glow), transparent 65%), linear-gradient(150deg, var(--map), var(--sea-edge));
+}
+[data-skin="egyptian"] .egyptian-light {
+  display: block;
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 47% 14% at 52% 3%, var(--sun-halo), transparent),
+    linear-gradient(112deg, transparent 20%, var(--sun-halo) 49%, transparent 72%);
+  opacity: .39;
+  animation: atlas-light 12s ease-in-out infinite alternate;
+}
+[data-skin="egyptian"] .egyptian-emblem {
+  display: flex;
+  position: absolute;
+  inset: 3.7% auto auto 50%;
+  z-index: 3;
+  width: clamp(70px, 14%, 160px);
+  justify-content: center;
+  align-items: center;
+  color: var(--emblem-light);
+  pointer-events: none;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 2px var(--sea-edge));
+}
+.egyptian-emblem i {
+  display: block;
+  flex: 1;
+  height: clamp(7px, 1.5vw, 14px);
+  background: repeating-linear-gradient(102deg, transparent 0 5px, var(--emblem-shadow) 5px 6px), linear-gradient(var(--emblem-light), var(--emblem-shade));
+  clip-path: polygon(0 13%, 22% 22%, 62% 32%, 100% 17%, 100% 63%, 73% 90%, 44% 78%, 18% 52%);
+}
+.egyptian-emblem i:last-child { transform: scaleX(-1); }
+.egyptian-emblem b {
+  flex: 0 0 auto;
+  position: relative;
+  width: clamp(12px, 2vw, 23px);
+  aspect-ratio: 1;
+  border: 1px solid var(--emblem-light);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, var(--emblem-light), var(--emblem-shade));
+  box-shadow: 0 0 8px var(--sun-halo);
+  animation: atlas-sun 4.2s ease-in-out infinite alternate;
+}
+@keyframes atlas-light {
+  from { opacity: .35; transform: translateX(-12%) scale(1.22); }
+  to { opacity: .7; transform: translateX(11%) scale(1.22); }
+}
+@keyframes atlas-sun {
+  from { box-shadow: 0 0 6px var(--sun-halo), 0 0 0 1px var(--sun-halo); }
+  to { box-shadow: 0 0 24px var(--emblem-shade), 0 0 0 7px transparent; }
+}
+[data-motion="off"] .egyptian-light, [data-motion="off"] .egyptian-emblem b { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .egyptian-light, .egyptian-emblem b { animation: none !important; }
+}
+@media (max-width: 560px) {
+  .appearance-trigger { width: 36px; height: 36px; }
+  .clothing-icon { width: 19px; height: 19px; }
+}

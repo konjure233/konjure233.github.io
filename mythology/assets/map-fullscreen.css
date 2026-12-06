@@ -1,0 +1,127 @@
+.fullscreen-icon {
+  --mark: linear-gradient(currentColor, currentColor);
+  display: block;
+  width: 18px;
+  height: 18px;
+  background:
+    var(--mark) left top / 6px 2px, var(--mark) left top / 2px 6px,
+    var(--mark) right top / 6px 2px, var(--mark) right top / 2px 6px,
+    var(--mark) left bottom / 6px 2px, var(--mark) left bottom / 2px 6px,
+    var(--mark) right bottom / 6px 2px, var(--mark) right bottom / 2px 6px;
+  background-repeat: no-repeat;
+}
+
+.map-fullscreen-active .fullscreen-icon {
+  background-position:
+    left top 4px, left 4px top,
+    right top 4px, right 4px top,
+    left bottom 4px, left 4px bottom,
+    right bottom 4px, right 4px bottom;
+}
+
+:root.map-fullscreen-open { overflow: hidden; }
+
+.atlas-layout.map-fullscreen-active {
+  --viewport-height: 100vh;
+  --padding-top: env(safe-area-inset-top, 0px);
+  --padding-right: env(safe-area-inset-right, 0px);
+  --padding-bottom: env(safe-area-inset-bottom, 0px);
+  --padding-left: env(safe-area-inset-left, 0px);
+  --usable-height: calc(var(--viewport-height) - var(--padding-top) - var(--padding-bottom));
+  --map-height-limit: var(--usable-height);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  height: var(--viewport-height);
+  margin: 0;
+  padding: var(--padding-top) var(--padding-right) var(--padding-bottom) var(--padding-left);
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--map-surface, var(--map));
+}
+
+.atlas-layout.map-fullscreen-active.map-fullscreen-browse {
+  --padding-top: max(10px, env(safe-area-inset-top, 0px));
+  --padding-right: max(10px, env(safe-area-inset-right, 0px));
+  --padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  --padding-left: max(10px, env(safe-area-inset-left, 0px));
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 26vw, 25rem);
+  gap: 10px;
+}
+
+@supports (height: 100dvh) {
+  .atlas-layout.map-fullscreen-active { --viewport-height: 100dvh; }
+}
+
+.atlas-layout.map-fullscreen-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.map-fullscreen-active .map-card {
+  position: relative;
+  top: auto;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#fullscreen-browse,
+.map-fullscreen-active #page-browse-toggle { display: none; }
+
+.map-fullscreen-active #fullscreen-browse { display: inline-flex; }
+
+.map-fullscreen-active .map-stage {
+  width: min(100%, calc(var(--map-height-limit) * 1060 / 600));
+  aspect-ratio: 1060 / 600;
+}
+
+.atlas-layout:not(.map-fullscreen-active) .map-stage.is-region-view {
+  aspect-ratio: auto;
+  height: max(26rem, calc(100vh - 5rem));
+  height: max(26rem, calc(100svh - 5rem));
+}
+
+.map-fullscreen-active .map-stage.is-region-view {
+  width: 100%;
+  height: var(--map-height-limit);
+  aspect-ratio: auto;
+}
+
+.map-fullscreen-active:not(.map-fullscreen-browse) #browse { display: none; }
+
+.map-fullscreen-active #browse {
+  margin: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+.map-fullscreen-active .results-scroll {
+  max-height: none;
+  overflow: visible;
+}
+
+@media (max-width: 875px) {
+  .atlas-layout:not(.map-fullscreen-active) .map-stage.is-region-view {
+    height: clamp(18rem, 54vh, 32rem);
+    height: clamp(18rem, 54svh, 32rem);
+  }
+}
+
+@media (max-width: 875px) and (orientation: portrait), (max-width: 640px) {
+  .atlas-layout.map-fullscreen-active.map-fullscreen-browse {
+    --map-height-limit: calc(var(--usable-height) * .57);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .fullscreen-icon { forced-color-adjust: none; color: ButtonText; }
+}

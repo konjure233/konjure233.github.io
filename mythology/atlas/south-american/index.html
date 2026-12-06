@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南美洲与安第斯文明神话交互谱系图 (South American & Andean Pantheon Atlas)</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #171f27;
+    --border: #283542;
+    --ink: #e7edf3;
+    --muted: #93a4b5;
+    --accent: #f59e0b;
+    --preceramic: #10b981;
+    --earlyhorizon: #14b8a6;
+    --earlyinter: #3b82f6;
+    --middlehorizon: #8b5cf6;
+    --lateinter: #ec4899;
+    --inca: #f59e0b;
+    --huarochiri: #ef4444;
+    --amazon: #22c55e;
+    --pan: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  header { padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+  header h1 { font-size: 16px; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, input, button { background: #0f1419; color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  main { display: flex; flex: 1; overflow: hidden; }
+  #canvas-wrap { flex: 1; position: relative; overflow: hidden; }
+  svg { width: 100%; height: 100%; cursor: grab; }
+  svg:active { cursor: grabbing; }
+  aside { width: 350px; background: var(--panel); border-left: 1px solid var(--border); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #22303d; color: var(--accent); margin-right: 6px; }
+  .card { background: #111820; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .card h3 { font-size: 14px; margin-bottom: 6px; color: var(--accent); }
+  .rel-item { font-size: 12px; padding: 5px 0; border-bottom: 1px dashed #22303d; color: var(--muted); }
+  .rel-item b { color: var(--ink); }
+  .rel-item:last-child { border-bottom: none; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .legend { position: absolute; bottom: 12px; left: 12px; background: rgba(23,31,39,0.92); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 11px; display: flex; flex-wrap: wrap; gap: 10px; max-width: 650px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .node text { pointer-events: none; font-size: 11px; fill: var(--ink); text-anchor: middle; }
+  .node circle { stroke: #0f1419; stroke-width: 2px; cursor: pointer; transition: r 0.15s; }
+  .node.selected circle { stroke: #ffffff; stroke-width: 3px; }
+  .edge { stroke: #475569; stroke-opacity: 0.55; fill: none; }
+  .edge.cognate { stroke-dasharray: 4 3; stroke: #38bdf8; }
+  .edge.highlight { stroke: #facc15; stroke-opacity: 1; stroke-width: 2.2px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>南美洲与安第斯文明神话交互谱系图 <span style="font-size:12px;color:var(--muted);font-weight:400;">(42 节点 · 47 关系 · 26 权威来源)</span></h1>
+  </div>
+  <div class="controls">
+    <input id="search" type="text" placeholder="搜索神祇 / 文明 / 制度概念..." />
+    <select id="traditionFilter">
+      <option value="ALL">全部传统与时期</option>
+      <option value="Preceramic Andean">小北无陶期 (卡拉尔/科托什)</option>
+      <option value="Early Horizon">早期视野 (查文)</option>
+      <option value="Early Intermediate">早期中间期 (帕拉卡斯/纳斯卡/莫切)</option>
+      <option value="Middle Horizon">中期视野 (蒂瓦纳库/瓦里)</option>
+      <option value="Late Intermediate">晚期中间期 (奇穆)</option>
+      <option value="Inca">印加帝国 (Tawantinsuyu)</option>
+      <option value="Huarochirí & Coastal">瓦罗奇里与海岸神谕</option>
+      <option value="Northern Andes & Amazon">穆伊斯卡与亚马逊</option>
+      <option value="Pan-Andean">泛安第斯制度与宇宙概念</option>
+    </select>
+    <select id="layerFilter">
+      <option value="ALL">全部层级</option>
+      <option value="core">核心 (core)</option>
+      <option value="variant">变体 (variant)</option>
+      <option value="reference">历史与制度 (reference)</option>
+    </select>
+    <button id="resetBtn">重置视图</button>
+  </div>
+</header>
+<main>
+  <div id="canvas-wrap">
+    <svg id="atlas"></svg>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--preceramic)"></i>卡拉尔/无陶期</span>
+      <span><i class="dot" style="background:var(--earlyhorizon)"></i>查文(早期视野)</span>
+      <span><i class="dot" style="background:var(--earlyinter)"></i>帕拉卡斯/纳斯卡/莫切</span>
+      <span><i class="dot" style="background:var(--middlehorizon)"></i>蒂瓦纳库/瓦里</span>
+      <span><i class="dot" style="background:var(--lateinter)"></i>奇穆(昌昌)</span>
+      <span><i class="dot" style="background:var(--inca)"></i>印加帝国</span>
+      <span><i class="dot" style="background:var(--huarochiri)"></i>瓦罗奇里/海岸</span>
+      <span><i class="dot" style="background:var(--amazon)"></i>穆伊斯卡/亚马逊</span>
+      <span><i class="dot" style="background:var(--pan)"></i>泛安第斯制度/宇宙</span>
+      <span style="color:#38bdf8">--- 虚线：跨传统同源/前驱</span>
+    </div>
+  </div>
+  <aside id="sidebar">
+    <div class="card">
+      <h3>使用说明</h3>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;">点击任意节点查看其所属时期/传统、职司领域、上下游演化或制度关系及权威文献链接；支持拖拽节点、滚轮缩放与按时期/层级筛选。</p>
+    </div>
+  </aside>
+</main>
+<script>
+const ENTITIES = [
+  {"id": "caral_civ", "name": "卡拉尔–苏佩文明", "native_name": "Caral-Supe / Norte Chico", "tradition": "Preceramic Andean", "layer": "core", "domain": "美洲最古老城市文明 / 约前3000–前1800", "sources": ["SRC-SMARTHISTORY-CARAL", "SRC-SMITHSONIAN-CARAL"]},
+  {"id": "kotosh_tradition", "name": "科托什宗教传统", "native_name": "Kotosh Religious Tradition", "tradition": "Preceramic Andean", "layer": "variant", "domain": "交叉双手神庙与仪式火坛", "sources": ["SRC-BRIT-CHAVIN"]},
+  {"id": "chavin_civ", "name": "查文文明", "native_name": "Chavín de Huántar", "tradition": "Early Horizon", "layer": "core", "domain": "早期视野泛安第斯朝圣中心 / 约前900–前200", "sources": ["SRC-BRIT-CHAVIN"]},
+  {"id": "chavin_lanzon", "name": "兰松石柱神", "native_name": "El Lanzón / Smiling God", "tradition": "Early Horizon", "layer": "core", "domain": "查文旧神庙中央猫科獠牙主神", "sources": ["SRC-BRIT-LANZON", "SRC-BRIT-CHAVIN"]},
+  {"id": "chavin_staff_god", "name": "权杖神（雷蒙迪石碑）", "native_name": "Staff God (Raimondi Stela)", "tradition": "Early Horizon", "layer": "core", "domain": "双手执杖、蛇发猫科獠牙神格原型", "sources": ["SRC-BRIT-STAFFGOD"]},
+  {"id": "chavin_tello_caiman", "name": "特略方尖碑凯门鳄神", "native_name": "Tello Obelisk Caiman Deity", "tradition": "Early Horizon", "layer": "variant", "domain": "宇宙凯门鳄与农作物起源", "sources": ["SRC-BRIT-TELLO"]},
+  {"id": "paracas_civ", "name": "帕拉卡斯文化", "native_name": "Paracas (Cavernas & Necrópolis)", "tradition": "Early Intermediate", "layer": "core", "domain": "南岸彩绣木乃伊包裹与颅骨穿孔 / 约前900–公元400", "sources": ["SRC-BRIT-PARACAS"]},
+  {"id": "nazca_civ", "name": "纳斯卡文化", "native_name": "Nazca", "tradition": "Early Intermediate", "layer": "core", "domain": "荒原巨型地画、地下渠与斩首祭头 / 约前100–公元600", "sources": ["SRC-BRIT-NAZCA", "SRC-BRIT-INITIAL"]},
+  {"id": "nazca_oculate_being", "name": "大眼飞神与虎鲸神", "native_name": "Oculate Being & Mythical Killer Whale", "tradition": "Early Intermediate", "layer": "variant", "domain": "帕拉卡斯–纳斯卡斩首丰饶神灵", "sources": ["SRC-BRIT-PARACAS", "SRC-BRIT-NAZCA"]},
+  {"id": "moche_civ", "name": "莫切文明", "native_name": "Moche / Mochica", "tradition": "Early Intermediate", "layer": "core", "domain": "北岸金字塔城邦、写实肖像陶与献祭仪式 / 约100–800", "sources": ["SRC-BRIT-MOCHE"]},
+  {"id": "moche_ai_apaec", "name": "艾·阿帕埃克（斩首者）", "native_name": "Ai Apaec / The Decapitator", "tradition": "Early Intermediate", "layer": "core", "domain": "莫切獠牙蜘蛛/猫科战俘献祭主神", "sources": ["SRC-BRIT-MOCHE"]},
+  {"id": "moche_sipan_cao", "name": "西潘王与卡奥夫人", "native_name": "Lord of Sipán & Lady of Cao", "tradition": "Early Intermediate", "layer": "reference", "domain": "莫切神圣祭司王与女性统治者墓葬", "sources": ["SRC-BRIT-MOCHE"]},
+  {"id": "tiwanaku_civ", "name": "蒂瓦纳库文明", "native_name": "Tiwanaku / Tiahuanaco", "tradition": "Middle Horizon", "layer": "core", "domain": "的的喀喀湖高地圣城与隆起田系统 / 约400–1000", "sources": ["SRC-BRIT-HUARI", "SRC-BRIT-INCAREL"]},
+  {"id": "tiwanaku_gateway_god", "name": "太阳门权杖神", "native_name": "Gateway of the Sun Staff God", "tradition": "Middle Horizon", "layer": "core", "domain": "头戴放射冠、双执权杖的高地至高神", "sources": ["SRC-BRIT-HUARI", "SRC-BRIT-STAFFGOD"]},
+  {"id": "wari_civ", "name": "瓦里帝国", "native_name": "Wari / Huari", "tradition": "Middle Horizon", "layer": "core", "domain": "中期视野高地军事道路、梯田与结绳先驱 / 约600–1000", "sources": ["SRC-BRIT-HUARI"]},
+  {"id": "chimu_civ", "name": "奇穆王国（昌昌城）", "native_name": "Chimú / Chan Chan", "tradition": "Late Intermediate", "layer": "core", "domain": "北岸最大土坯都市与分权继承先驱 / 约900–1470", "sources": ["SRC-BRIT-CHIMU"]},
+  {"id": "chimu_naymlap", "name": "奈姆拉普与希神（月亮主神）", "native_name": "Naymlap & Shi (Moon Deity)", "tradition": "Late Intermediate", "layer": "variant", "domain": "兰巴耶克航海始祖与奇穆高于太阳的月亮崇拜", "sources": ["SRC-BRIT-CHIMU"]},
+  {"id": "inca_empire", "name": "印加帝国（塔万廷苏尤）", "native_name": "Tawantinsuyu / Inka", "tradition": "Inca", "layer": "core", "domain": "四方之地大帝国 / 约1200–1533（1572）", "sources": ["SRC-BRIT-INCA", "SRC-BRIT-INCAREL"]},
+  {"id": "inca_viracocha", "name": "维拉科查", "native_name": "Wiraqucha / Apu Qun Tiqsi Wiraqucha", "tradition": "Inca", "layer": "core", "domain": "安第斯创世主神、石人造物者与文明教化神", "sources": ["SRC-BRIT-VIRACOCHA", "SRC-BRIT-INCAREL"]},
+  {"id": "inca_inti", "name": "因蒂（太阳神）", "native_name": "Inti / Apu Punchau", "tradition": "Inca", "layer": "core", "domain": "印加帝国至高国家主神与王室始祖", "sources": ["SRC-BRIT-INCAREL", "SRC-BRIT-INCA"]},
+  {"id": "inca_mama_quilla", "name": "玛玛·基利亚（月亮女神）", "native_name": "Mama Killa / Mama Quilla", "tradition": "Inca", "layer": "core", "domain": "太阳神之妹与妻、月相节庆与白银之泪", "sources": ["SRC-BRIT-INCAREL"]},
+  {"id": "inca_illapa", "name": "伊利亚帕（雷电雨神）", "native_name": "Apu Illapu / Illapa", "tradition": "Inca", "layer": "core", "domain": "银河汲水、投石索闪电与求雨之神", "sources": ["SRC-BRIT-INCAREL"]},
+  {"id": "inca_pachamama", "name": "帕查玛玛（大地母亲）", "native_name": "Pachamama", "tradition": "Inca", "layer": "core", "domain": "时空大地滋养女神、农牧互惠与地震主宰", "sources": ["SRC-BRIT-INCAREL", "SRC-BRIT-INCA"]},
+  {"id": "inca_mama_cocha", "name": "玛玛·科查（海洋与湖泊之母）", "native_name": "Mama Qucha / Cochamama", "tradition": "Inca", "layer": "core", "domain": "太平洋、的的喀喀湖与一切水源之母", "sources": ["SRC-BRIT-INCAREL"]},
+  {"id": "inca_manco_capac", "name": "曼科·卡帕克与玛玛·奥克略", "native_name": "Manqo Qhapaq & Mama Uqllu", "tradition": "Inca", "layer": "core", "domain": "印加开国始祖兄妹/夫妻（帕卡里坦博与金杖建都）", "sources": ["SRC-BRIT-INCA", "SRC-FLACSO-CRONISTAS"]},
+  {"id": "inca_ayar_brothers", "name": "阿亚尔四兄弟与四姐妹", "native_name": "Ayar Brothers (Manco, Cachi, Uchu, Auca)", "tradition": "Inca", "layer": "variant", "domain": "三窗洞穴出世与化为瓦卡圣石的建国异传", "sources": ["SRC-BRIT-INCA"]},
+  {"id": "inca_pachacuti", "name": "帕查库蒂（印加改革大帝）", "native_name": "Pachakutiq Inka Yupanki", "tradition": "Inca", "layer": "reference", "domain": "击败昌卡人、重建库斯科太阳神庙与帝国制度", "sources": ["SRC-BRIT-INCAREL", "SRC-BRIT-INCA"]},
+  {"id": "coastal_pachacamac", "name": "帕查卡马克（海岸创世神谕神）", "native_name": "Pachacamac / Ichma", "tradition": "Huarochirí & Coastal", "layer": "core", "domain": "秘鲁中岸至高地震与神谕之神、印加并入体系", "sources": ["SRC-BRIT-PACHACAMAC", "SRC-FLACSO-CRONISTAS"]},
+  {"id": "huarochiri_pariacaca", "name": "帕里亚卡卡", "native_name": "Pariacaca", "tradition": "Huarochirí & Coastal", "layer": "core", "domain": "五枚鹰蛋诞生的雪山暴雨雷神（《瓦罗奇里手稿》核心）", "sources": ["SRC-PUCP-HUAROCHIRI"]},
+  {"id": "huarochiri_huallallo", "name": "瓦利亚略·卡尔温乔", "native_name": "Huallallo Carhuincho", "tradition": "Huarochirí & Coastal", "layer": "core", "domain": "被帕里亚卡卡用暴雨击败的早期食人火神", "sources": ["SRC-PUCP-HUAROCHIRI"]},
+  {"id": "huarochiri_cuniraya", "name": "库尼拉亚·维拉科查与卡维利亚卡", "native_name": "Cuniraya Huiracocha & Cavillaca", "tradition": "Huarochirí & Coastal", "layer": "core", "domain": "化作乞丐以卢库马果使女神感孕并化为海岛岩石", "sources": ["SRC-PUCP-HUAROCHIRI"]},
+  {"id": "andean_tunupa", "name": "图努帕（艾马拉火山闪电神）", "native_name": "Tunupa", "tradition": "Middle Horizon", "layer": "variant", "domain": "科利亚苏尤/的的喀喀湖闪电火神（殖民期常与维拉科查及圣雅各叠合）", "sources": ["SRC-FLACSO-CRONISTAS"]},
+  {"id": "andean_catequil", "name": "卡特基尔（北方雷电神谕）", "native_name": "Catequil", "tradition": "Huarochirí & Coastal", "layer": "variant", "domain": "卡哈马卡双生雷神与被阿塔瓦尔帕捣毁的著名神谕", "sources": ["SRC-FLACSO-CRONISTAS"]},
+  {"id": "andean_supay", "name": "苏帕伊与阿玛鲁", "native_name": "Supay & Amaru", "tradition": "Inca", "layer": "core", "domain": "内界（Ukhu Pacha）亡灵力量与连通水脉的双头羽翼巨蛇", "sources": ["SRC-FLACSO-CRONISTAS"]},
+  {"id": "andean_apus_huaca", "name": "阿普山神与瓦卡圣物", "native_name": "Apus & Huaca (Wak'a)", "tradition": "Pan-Andean", "layer": "core", "domain": "神圣雪峰守护神与赋有超自然灵力的景观/圣石/木乃伊", "sources": ["SRC-BRIT-INCAREL", "SRC-BRIT-INCA"]},
+  {"id": "muisca_civ", "name": "穆伊斯卡与黄金国仪式", "native_name": "Muisca (Bochica, Chiminigagua & El Dorado)", "tradition": "Northern Andes & Amazon", "layer": "core", "domain": "哥伦比亚高地瓜塔维塔湖金粉沐浴继任礼与博奇卡治水神话", "sources": ["SRC-BRIT-PRECOL-INCA"]},
+  {"id": "amazon_terra_preta", "name": "亚马逊黑土与马拉若文化", "native_name": "Terra Preta (ADE) & Marajoara", "tradition": "Northern Andes & Amazon", "layer": "core", "domain": "亚马逊人为黑土农林体系、几何大地工程与大型陶葬酋邦", "sources": ["SRC-RSPB-AMAZONIA", "SRC-MUSE-DENEVAN"]},
+  {"id": "concept_pacha", "name": "帕查三界宇宙观与库斯科放射线", "native_name": "Hanan / Kay / Ukhu Pacha & Ceque System", "tradition": "Pan-Andean", "layer": "reference", "domain": "上界、此界、内界与从太阳神庙辐射 328 座瓦卡的 41 条神圣射线", "sources": ["SRC-BRIT-INCAREL", "SRC-FLACSO-CRONISTAS"]},
+  {"id": "concept_quipu", "name": "奇普结绳与查斯基驿传", "native_name": "Quipu (Khipu) & Chasqui / Qhapaq Ñan", "tradition": "Pan-Andean", "layer": "reference", "domain": "十进制结绳信息编码与四万公里印加王道接力网", "sources": ["SRC-BRIT-QUIPU", "SRC-BRIT-INCA"]},
+  {"id": "concept_vertical_archipelago", "name": "垂直群岛生态与米塔劳役制", "native_name": "Vertical Archipelago, Ayllu & Mit'a / Mitma", "tradition": "Pan-Andean", "layer": "reference", "domain": "跨海拔生态带资源互补、艾柳宗族公社与国家无货币劳役/移民调配", "sources": ["SRC-BRIT-PRECOL-INCA", "SRC-BRIT-INCA"]},
+  {"id": "concept_mallki_capacocha", "name": "先王木乃伊（帕纳卡）与卡帕科查童祭", "native_name": "Mallki (Panaca) & Capacocha (Llullaillaco)", "tradition": "Pan-Andean", "layer": "reference", "domain": "活着的先王木乃伊财团、分权继承动因与高海拔冰封儿童献祭", "sources": ["SRC-BRIT-INCAREL", "SRC-PNAS-CAPACOCHA", "SRC-NATGEO-CAPACOCHA"]},
+  {"id": "chronicler_guaman_poma", "name": "瓜曼·波马与早期安第斯编年史", "native_name": "Felipe Guamán Poma de Ayala (1615)", "tradition": "Pan-Andean", "layer": "reference", "domain": "1,189页《新编年史与良政》398幅插图与原住民视角批判", "sources": ["SRC-BRIT-GUAMANPOMA", "SRC-FLACSO-CRONISTAS"]}
+];
+
+const RELATIONS = [
+  {"source": "caral_civ", "target": "kotosh_tradition", "type": "cultural_precursor", "label": "无陶时期下沉式圆形广场与仪式火坛传承", "sources": ["SRC-SMARTHISTORY-CARAL", "SRC-BRIT-CHAVIN"]},
+  {"source": "caral_civ", "target": "concept_quipu", "type": "originates", "label": "出土最早的前印加早期奇普结绳实证", "sources": ["SRC-SMARTHISTORY-CARAL"]},
+  {"source": "caral_civ", "target": "chavin_civ", "type": "cultural_precursor", "label": "安第斯巨型台基建筑与海陆交换先驱", "sources": ["SRC-SMITHSONIAN-CARAL", "SRC-BRIT-CHAVIN"]},
+  {"source": "chavin_civ", "target": "chavin_lanzon", "type": "venerates", "label": "旧神庙十字迷宫中心供奉", "sources": ["SRC-BRIT-LANZON"]},
+  {"source": "chavin_civ", "target": "chavin_staff_god", "type": "venerates", "label": "雷蒙迪石碑双杖神崇拜", "sources": ["SRC-BRIT-STAFFGOD"]},
+  {"source": "chavin_civ", "target": "chavin_tello_caiman", "type": "venerates", "label": "特略方尖碑凯门鳄丰饶崇拜", "sources": ["SRC-BRIT-TELLO"]},
+  {"source": "chavin_civ", "target": "paracas_civ", "type": "cultural_precursor", "label": "早期视野猫科神灵纹样直接辐射帕拉卡斯洞穴期", "sources": ["SRC-BRIT-PARACAS", "SRC-BRIT-INITIAL"]},
+  {"source": "paracas_civ", "target": "nazca_civ", "type": "cultural_precursor", "label": "南岸彩绣纹样向纳斯卡多色陶与地画演进", "sources": ["SRC-BRIT-PARACAS"]},
+  {"source": "paracas_civ", "target": "nazca_oculate_being", "type": "venerates", "label": "木乃伊裹尸布刺绣大眼飞神", "sources": ["SRC-BRIT-PARACAS"]},
+  {"source": "nazca_civ", "target": "nazca_oculate_being", "type": "venerates", "label": "地画与彩陶中的斩首祭头丰饶神灵", "sources": ["SRC-BRIT-NAZCA"]},
+  {"source": "moche_civ", "target": "moche_ai_apaec", "type": "venerates", "label": "月亮金字塔壁画与肖像陶核心献祭神", "sources": ["SRC-BRIT-MOCHE"]},
+  {"source": "moche_civ", "target": "moche_sipan_cao", "type": "exemplifies", "label": "祭司王与女性统治者扮演神话献祭角色", "sources": ["SRC-BRIT-MOCHE"]},
+  {"source": "moche_civ", "target": "chimu_civ", "type": "cultural_precursor", "label": "北岸莫切河谷灌溉工程与金银冶炼直接传承", "sources": ["SRC-BRIT-CHIMU"]},
+  {"source": "chavin_staff_god", "target": "tiwanaku_gateway_god", "type": "iconographic_precursor", "label": "跨越千年的正面双执权杖神像构图延续", "sources": ["SRC-BRIT-STAFFGOD", "SRC-BRIT-HUARI"]},
+  {"source": "tiwanaku_civ", "target": "tiwanaku_gateway_god", "type": "venerates", "label": "卡拉萨萨亚太阳门中央主神", "sources": ["SRC-BRIT-HUARI"]},
+  {"source": "tiwanaku_civ", "target": "wari_civ", "type": "regional_interaction", "label": "中期视野共享权杖神图像而分掌南北地缘", "sources": ["SRC-BRIT-HUARI"]},
+  {"source": "tiwanaku_civ", "target": "inca_viracocha", "type": "sacred_origin_site", "label": "印加追认维拉科查在蒂瓦纳库凿石造人", "sources": ["SRC-BRIT-INCAREL", "SRC-BRIT-VIRACOCHA"]},
+  {"source": "tiwanaku_gateway_god", "target": "inca_viracocha", "type": "cognate_proto", "label": "高地造物主与天象主神视觉前驱", "sources": ["SRC-BRIT-VIRACOCHA", "SRC-BRIT-HUARI"]},
+  {"source": "wari_civ", "target": "inca_empire", "type": "cultural_precursor", "label": "梯田、山岳道路网、行政中心与早期奇普治理遗产", "sources": ["SRC-BRIT-HUARI"]},
+  {"source": "chimu_civ", "target": "chimu_naymlap", "type": "venerates", "label": "北岸海洋始祖传说与月亮高于太阳的神谱", "sources": ["SRC-BRIT-CHIMU"]},
+  {"source": "chimu_civ", "target": "inca_empire", "type": "political_absorption", "label": "1465–1470年被帕查库蒂与图帕克·印加征服并吸收工匠与分权制度", "sources": ["SRC-BRIT-CHIMU"]},
+  {"source": "inca_empire", "target": "inca_inti", "type": "venerates", "label": "库斯科黄金神庙（Coricancha）至高国家崇拜", "sources": ["SRC-BRIT-INCAREL"]},
+  {"source": "inca_empire", "target": "inca_viracocha", "type": "venerates", "label": "超越地方部族的宇宙造物主崇拜", "sources": ["SRC-BRIT-INCAREL"]},
+  {"source": "inca_viracocha", "target": "inca_inti", "type": "parent_child", "label": "造物主创造太阳、月亮与星辰", "sources": ["SRC-BRIT-VIRACOCHA", "SRC-BRIT-INCAREL"]},
+  {"source": "inca_viracocha", "target": "inca_pachacuti", "type": "political_sanction", "label": "昌卡围城战前托梦赐胜，帕查库蒂为其单独立庙", "sources": ["SRC-BRIT-INCAREL"]},
+  {"source": "inca_viracocha", "target": "andean_tunupa", "type": "cognate_deity", "label": "的的喀喀湖高地漫游创世/雷火神格叠合与分野", "sources": ["SRC-FLACSO-CRONISTAS"]},
+  {"source": "inca_inti", "target": "inca_mama_quilla", "type": "spouse_pair", "label": "日月兄妹成婚（王室兄妹联姻神圣原型）", "sources": ["SRC-BRIT-INCAREL", "SRC-FLACSO-CRONISTAS"]},
+  {"source": "inca_inti", "target": "inca_manco_capac", "type": "parent_child", "label": "太阳神派遣子女持金杖奠基库斯科", "sources": ["SRC-BRIT-INCA", "SRC-FLACSO-CRONISTAS"]},
+  {"source": "inca_manco_capac", "target": "inca_ayar_brothers", "type": "narrative_identification", "label": "的的喀喀湖出世说与帕卡里坦博三窗洞穴四兄弟说并存", "sources": ["SRC-BRIT-INCA"]},
+  {"source": "inca_pachacuti", "target": "inca_empire", "type": "political_overlord", "label": "1438年开启帝国大扩张并重构库斯科神圣空间", "sources": ["SRC-BRIT-INCA", "SRC-BRIT-INCAREL"]},
+  {"source": "inca_illapa", "target": "huarochiri_pariacaca", "type": "cognate_deity", "label": "帝国官方雷雨神与地方高地暴雨山神对应", "sources": ["SRC-BRIT-INCAREL", "SRC-PUCP-HUAROCHIRI"]},
+  {"source": "inca_illapa", "target": "andean_catequil", "type": "cognate_deity", "label": "印加雷电神与北方卡哈马卡雷神神谕对应", "sources": ["SRC-FLACSO-CRONISTAS"]},
+  {"source": "inca_pachamama", "target": "inca_mama_cocha", "type": "complementary_pair", "label": "大地母亲与海洋湖泊之母共同滋养农牧生态", "sources": ["SRC-BRIT-INCAREL"]},
+  {"source": "inca_pachamama", "target": "concept_pacha", "type": "cosmological_anchor", "label": "此界（Kay Pacha）时空与生命载体", "sources": ["SRC-BRIT-INCAREL"]},
+  {"source": "andean_supay", "target": "concept_pacha", "type": "cosmological_anchor", "label": "内界（Ukhu Pacha）种子萌发与亡魂领域（殖民期被窄化为魔鬼）", "sources": ["SRC-FLACSO-CRONISTAS"]},
+  {"source": "coastal_pachacamac", "target": "inca_viracocha", "type": "cognate_deity", "label": "海岸隐形造物/地震神与高地维拉科查的对立与折中", "sources": ["SRC-BRIT-PACHACAMAC", "SRC-FLACSO-CRONISTAS"]},
+  {"source": "coastal_pachacamac", "target": "inca_empire", "type": "ritual_alliance", "label": "印加保留帕查卡马克神谕自治权并在旁增建太阳神庙", "sources": ["SRC-BRIT-PACHACAMAC"]},
+  {"source": "huarochiri_pariacaca", "target": "huarochiri_huallallo", "type": "cosmic_adversary", "label": "化为五色暴雨冲垮火神瓦利亚略并驱其入东麓丛林", "sources": ["SRC-PUCP-HUAROCHIRI"]},
+  {"source": "huarochiri_pariacaca", "target": "huarochiri_cuniraya", "type": "parent_child", "label": "《瓦罗奇里手稿》将帕里亚卡卡叙为库尼拉亚之子", "sources": ["SRC-PUCP-HUAROCHIRI"]},
+  {"source": "andean_apus_huaca", "target": "concept_pacha", "type": "ritual_network", "label": "库斯科 41 条 Ceque 射线串联 328 座神圣瓦卡", "sources": ["SRC-BRIT-INCAREL", "SRC-FLACSO-CRONISTAS"]},
+  {"source": "andean_apus_huaca", "target": "concept_mallki_capacocha", "type": "ritual_arena", "label": "高海拔雪峰（如尤耶亚科山）接受卡帕科查儿童献祭", "sources": ["SRC-PNAS-CAPACOCHA", "SRC-NATGEO-CAPACOCHA"]},
+  {"source": "inca_empire", "target": "concept_quipu", "type": "administrative_backbone", "label": "奇普结绳官（Quipucamayoc）与王道驿传支撑帝国财政与人口统计", "sources": ["SRC-BRIT-QUIPU", "SRC-BRIT-INCA"]},
+  {"source": "inca_empire", "target": "concept_vertical_archipelago", "type": "economic_foundation", "label": "整合海岸、河谷、高地（Puna）与东麓云林四层生态", "sources": ["SRC-BRIT-PRECOL-INCA", "SRC-BRIT-INCA"]},
+  {"source": "inca_empire", "target": "concept_mallki_capacocha", "type": "dynastic_engine", "label": "先王木乃伊（Panaca）保留全部地产迫使新王对外征服扩张", "sources": ["SRC-BRIT-INCAREL", "SRC-BRIT-INCA"]},
+  {"source": "chronicler_guaman_poma", "target": "inca_empire", "type": "chronicles", "label": "以图文双语记录印加历法、瓦卡祭祀与殖民暴政", "sources": ["SRC-BRIT-GUAMANPOMA"]},
+  {"source": "muisca_civ", "target": "inca_empire", "type": "regional_contrast", "label": "北安第斯黄金国酋邦联盟与南安第斯中央集权帝国对照", "sources": ["SRC-BRIT-PRECOL-INCA"]},
+  {"source": "amazon_terra_preta", "target": "inca_empire", "type": "ecological_exchange", "label": "安第斯东麓（Antisuyu）古柯、羽饰与木薯/花生农林交换网", "sources": ["SRC-RSPB-AMAZONIA", "SRC-BRIT-INCAREL"]}
+];
+
+const SOURCES = {
+  "SRC-BRIT-INCAREL": {"title": "Britannica: Inca religion (John V. Murra & Victor Wolfgang von Hagen)", "url": "https://www.britannica.com/topic/Inca-religion", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-PRECOL-INCA": {"title": "Britannica: Pre-Columbian civilizations - Andean civilization & Inca religion", "url": "https://www.britannica.com/topic/pre-Columbian-civilizations/Inca-religion", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-INITIAL": {"title": "Britannica: Pre-Columbian civilizations - The Initial Period & Early Horizon", "url": "https://www.britannica.com/topic/pre-Columbian-civilizations/The-Initial-Period", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-INCA": {"title": "Britannica: Inca", "url": "https://www.britannica.com/topic/Inca", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-VIRACOCHA": {"title": "Britannica: Viracocha", "url": "https://www.britannica.com/topic/Viracocha", "layer": "academic_encyclopedia", "read_depth": "search_snippet"},
+  "SRC-BRIT-PACHACAMAC": {"title": "Britannica: Pachacamac (Peruvian god & oracle site)", "url": "https://www.britannica.com/topic/Pachacamac-Peruvian-god", "layer": "academic_encyclopedia", "read_depth": "search_snippet"},
+  "SRC-BRIT-CHOSEN": {"title": "Britannica: Chosen Women (Acllas)", "url": "https://www.britannica.com/topic/Chosen-Women", "layer": "academic_encyclopedia", "read_depth": "search_snippet"},
+  "SRC-BRIT-CHAVIN": {"title": "Britannica: Chavín civilization & Chavín de Huántar", "url": "https://www.britannica.com/topic/Chavin", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-LANZON": {"title": "Britannica: El Lanzón (Chavín Great Image / Smiling God)", "url": "https://www.britannica.com/topic/El-Lanzon", "layer": "academic_encyclopedia", "read_depth": "search_snippet"},
+  "SRC-BRIT-STAFFGOD": {"title": "Britannica: Staff God & Raimondi Stone", "url": "https://www.britannica.com/biography/Staff-God", "layer": "academic_encyclopedia", "read_depth": "search_snippet"},
+  "SRC-BRIT-TELLO": {"title": "Britannica: Tello Obelisk", "url": "https://www.britannica.com/topic/Tello-obelisk", "layer": "academic_encyclopedia", "read_depth": "search_snippet"},
+  "SRC-BRIT-PARACAS": {"title": "Britannica: Paracas culture (Cavernas & Necrópolis)", "url": "https://www.britannica.com/topic/Paracas", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-MOCHE": {"title": "Britannica: Moche civilization & Sipán / El Brujo", "url": "https://www.britannica.com/topic/Moche", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-NAZCA": {"title": "Britannica: Nazca culture", "url": "https://www.britannica.com/topic/Nazca", "layer": "academic_encyclopedia", "read_depth": "search_snippet"},
+  "SRC-BRIT-HUARI": {"title": "Britannica: Huari (Wari Empire & Middle Horizon)", "url": "https://www.britannica.com/place/Huari", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-CHIMU": {"title": "Britannica: Chimú & Chan Chan", "url": "https://www.britannica.com/topic/Chimu", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-BRIT-QUIPU": {"title": "Britannica: Quipu (Inca knotted-cord recordkeeping)", "url": "https://www.britannica.com/technology/quipu", "layer": "academic_encyclopedia", "read_depth": "search_snippet"},
+  "SRC-BRIT-GUAMANPOMA": {"title": "Britannica: Felipe Guamán Poma de Ayala & El primer nueva corónica y buen gobierno", "url": "https://www.britannica.com/biography/Felipe-Guaman-Poma-de-Ayala", "layer": "academic_encyclopedia", "read_depth": "full_page"},
+  "SRC-SMARTHISTORY-CARAL": {"title": "Smarthistory: Sacred City of Caral-Supe", "url": "https://smarthistory.org/caral/", "layer": "art_history_essay", "read_depth": "search_snippet"},
+  "SRC-SMITHSONIAN-CARAL": {"title": "Smithsonian Magazine: First City in the New World? (Caral)", "url": "https://www.smithsonianmag.com/history/first-city-in-the-new-world-66643778/", "layer": "academic_journalism", "read_depth": "search_snippet"},
+  "SRC-PUCP-HUAROCHIRI": {"title": "PUCP Repositorio: Ecos de Huarochirí & The Huarochirí Manuscript (Salomon & Urioste)", "url": "https://repositorio.pucp.edu.pe/bitstreams/9f0b929c-da12-471d-afb4-a09077399578/download", "layer": "academic_monograph", "read_depth": "search_snippet"},
+  "SRC-FLACSO-CRONISTAS": {"title": "FLACSO Andes: Crónicas indígenas andinas (Titu Cusi, Garcilaso, Santa Cruz Pachacuti, Guamán Poma)", "url": "https://repositorio.flacsoandes.edu.ec/bitstreams/4e168392-b800-4f0c-a008-e0d781308538/download", "layer": "academic_thesis", "read_depth": "full_page"},
+  "SRC-PNAS-CAPACOCHA": {"title": "PNAS: Archaeological, radiological, and biological evidence offer insight into Inca child sacrifice (Llullaillaco)", "url": "https://www.pnas.org/doi/10.1073/pnas.1305117110", "layer": "peer_reviewed_paper", "read_depth": "search_snippet"},
+  "SRC-NATGEO-CAPACOCHA": {"title": "National Geographic: Inca Child Sacrifice Victims Were Drugged (Llullaillaco mummies)", "url": "https://www.nationalgeographic.com/culture/article/130729-inca-mummy-maiden-sacrifice-coca-alcohol-drug-mountain-andes-children", "layer": "science_reporting", "read_depth": "full_page"},
+  "SRC-RSPB-AMAZONIA": {"title": "Proceedings of the Royal Society B: The domestication of Amazonia before European conquest (Clement et al. 2015)", "url": "https://royalsocietypublishing.org/rspb/article/282/1812/20150813/77803/The-domestication-of-Amazonia-before-European", "layer": "peer_reviewed_paper", "read_depth": "full_page"},
+  "SRC-MUSE-DENEVAN": {"title": "Project MUSE: Rewriting the Late Pre-European History of Amazonia (William M. Denevan)", "url": "https://muse.jhu.edu/article/470627", "layer": "peer_reviewed_paper", "read_depth": "full_page"}
+};
+
+const COLORS = {
+  "Preceramic Andean": "#10b981",
+  "Early Horizon": "#14b8a6",
+  "Early Intermediate": "#3b82f6",
+  "Middle Horizon": "#8b5cf6",
+  "Late Intermediate": "#ec4899",
+  "Inca": "#f59e0b",
+  "Huarochirí & Coastal": "#ef4444",
+  "Northern Andes & Amazon": "#22c55e",
+  "Pan-Andean": "#38bdf8"
+};
+
+const svg = document.getElementById("atlas");
+const wrap = document.getElementById("canvas-wrap");
+let width = wrap.clientWidth || 960;
+let height = wrap.clientHeight || 640;
+
+const traditionOrder = [
+  "Preceramic Andean",
+  "Early Horizon",
+  "Early Intermediate",
+  "Middle Horizon",
+  "Late Intermediate",
+  "Inca",
+  "Huarochirí & Coastal",
+  "Pan-Andean",
+  "Northern Andes & Amazon"
+];
+
+const nodes = ENTITIES.map((e, i) => {
+  const col = Math.max(0, traditionOrder.indexOf(e.tradition));
+  const x = 90 + (col / (traditionOrder.length - 1)) * (width - 180) + (Math.random() - 0.5) * 40;
+  const y = 70 + ((i * 79) % (height - 140));
+  return { ...e, x, y, vx: 0, vy: 0 };
+});
+const nodeMap = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+let selectedId = null;
+let panX = 0, panY = 0, scale = 1;
+
+function render() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const tf = document.getElementById("traditionFilter").value;
+  const lf = document.getElementById("layerFilter").value;
+
+  const visible = new Set(nodes.filter(n => {
+    if (tf !== "ALL" && n.tradition !== tf) return false;
+    if (lf !== "ALL" && n.layer !== lf) return false;
+    if (q && !(n.name + " " + n.native_name + " " + n.domain).toLowerCase().includes(q)) return false;
+    return true;
+  }).map(n => n.id));
+
+  svg.innerHTML = "";
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("transform", `translate(${panX},${panY}) scale(${scale})`);
+  svg.appendChild(g);
+
+  RELATIONS.forEach(r => {
+    if (!visible.has(r.source) || !visible.has(r.target)) return;
+    const s = nodeMap[r.source], t = nodeMap[r.target];
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", s.x); line.setAttribute("y1", s.y);
+    line.setAttribute("x2", t.x); line.setAttribute("y2", t.y);
+    let cls = "edge";
+    if (r.type.includes("cognate") || r.type.includes("iconographic")) cls += " cognate";
+    if (selectedId && (r.source === selectedId || r.target === selectedId)) cls += " highlight";
+    line.setAttribute("class", cls);
+    g.appendChild(line);
+  });
+
+  nodes.forEach(n => {
+    if (!visible.has(n.id)) return;
+    const ng = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    ng.setAttribute("class", "node" + (n.id === selectedId ? " selected" : ""));
+    ng.setAttribute("transform", `translate(${n.x},${n.y})`);
+
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", n.layer === "core" ? 13 : 9);
+    c.setAttribute("fill", COLORS[n.tradition] || "#64748b");
+    ng.appendChild(c);
+
+    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    txt.setAttribute("y", 24);
+    txt.textContent = n.name;
+    ng.appendChild(txt);
+
+    let dragging = false;
+    ng.addEventListener("mousedown", ev => {
+      ev.stopPropagation();
+      dragging = true;
+      const move = me => {
+        if (!dragging) return;
+        n.x += me.movementX / scale;
+        n.y += me.movementY / scale;
+        render();
+      };
+      const up = () => {
+        dragging = false;
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("mouseup", up);
+      };
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+    });
+
+    ng.addEventListener("click", () => {
+      selectedId = n.id;
+      showSidebar(n);
+      render();
+    });
+    g.appendChild(ng);
+  });
+}
+
+function showSidebar(n) {
+  const sb = document.getElementById("sidebar");
+  const rels = RELATIONS.filter(r => r.source === n.id || r.target === n.id);
+  const srcHtml = (n.sources || []).map(k => {
+    const s = SOURCES[k];
+    return s ? `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title}</a></li>` : `<li>${k}</li>`;
+  }).join("");
+
+  const relHtml = rels.map(r => {
+    const other = nodeMap[r.source === n.id ? r.target : r.source];
+    const dir = r.source === n.id ? "→" : "←";
+    return `<div class="rel-item">${dir} <b>${other ? other.name : r.target}</b> (${r.type}): ${r.label}</div>`;
+  }).join("");
+
+  sb.innerHTML = `
+    <div class="card">
+      <div><span class="badge">${n.tradition}</span><span class="badge">${n.layer}</span></div>
+      <h2 style="font-size:17px;margin:8px 0 4px;">${n.name}</h2>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${n.native_name}</div>
+      <p style="font-size:13px;line-height:1.5;">${n.domain}</p>
+    </div>
+    <div class="card">
+      <h3>关联关系 (${rels.length})</h3>
+      ${relHtml || "<div class='rel-item'>暂无关联</div>"}
+    </div>
+    <div class="card">
+      <h3>文献出处</h3>
+      <ul style="padding-left:16px;font-size:12px;line-height:1.6;">${srcHtml}</ul>
+    </div>
+  `;
+}
+
+for (let step = 0; step < 65; step++) {
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[j].x - nodes[i].x, dy = nodes[j].y - nodes[i].y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < 90) {
+        const f = (90 - d) * 0.08;
+        nodes[i].x -= (dx / d) * f; nodes[i].y -= (dy / d) * f;
+        nodes[j].x += (dx / d) * f; nodes[j].y += (dy / d) * f;
+      }
+    }
+  }
+  RELATIONS.forEach(r => {
+    const s = nodeMap[r.source], t = nodeMap[r.target];
+    if (!s || !t) return;
+    const dx = t.x - s.x, dy = t.y - s.y;
+    const d = Math.hypot(dx, dy) || 1;
+    if (d > 145) {
+      const f = (d - 145) * 0.015;
+      s.x += (dx / d) * f; s.y += (dy / d) * f;
+      t.x -= (dx / d) * f; t.y -= (dy / d) * f;
+    }
+  });
+  nodes.forEach(n => {
+    n.x = Math.max(60, Math.min(width - 60, n.x));
+    n.y = Math.max(50, Math.min(height - 50, n.y));
+  });
+}
+
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("traditionFilter").addEventListener("change", render);
+document.getElementById("layerFilter").addEventListener("change", render);
+document.getElementById("resetBtn").addEventListener("click", () => {
+  panX = 0; panY = 0; scale = 1; selectedId = null;
+  document.getElementById("search").value = "";
+  document.getElementById("traditionFilter").value = "ALL";
+  document.getElementById("layerFilter").value = "ALL";
+  render();
+});
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  scale = Math.max(0.4, Math.min(2.5, scale * (e.deltaY < 0 ? 1.08 : 0.92)));
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

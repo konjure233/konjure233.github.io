@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 182 175" width="182" height="175" role="img" aria-label="符号立碑">
+<defs><linearGradient id="stele" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb6c2" stop-opacity=".22"/><stop offset="1" stop-color="#26313b" stop-opacity=".92"/></linearGradient></defs>
+<path d="M91 6 L146 26 L146 116 Q146 150 91 170 Q36 150 36 116 L36 26 Z" fill="url(#stele)" stroke="#9fb6c2" stroke-width="1.6"/>
+<path d="M91 13 L139 30 L139 115 Q139 144 91 162 Q43 144 43 115 L43 30 Z" fill="none" stroke="#9fb6c2" stroke-width=".7" opacity=".55" stroke-dasharray="3 5"/>
+<circle cx="91" cy="62" r="35" fill="#26313b" stroke="#9fb6c2" stroke-width="1.5"/>
+<circle cx="91" cy="62" r="30" fill="none" stroke="#9fb6c2" stroke-width=".7" opacity=".6" stroke-dasharray="2 5"/>
+<g transform="translate(91 62)"><g transform="scale(0.62)" fill="none" stroke="#9fb6c2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-32 0 Q0 -24 32 0 Q0 24 -32 0 Z"/><circle r="8" fill="#f5ead4" stroke="none"/><path d="M0 -28 L0 -20 M0 20 L0 28"/></g></g>
+<path d="M64 104 L118 104 M64 146 L118 146" stroke="#9fb6c2" stroke-width="1" opacity=".7"/>
+<g transform="translate(91 126)"><polyline points="-6.3,8.4 -6.3,-8.4 0,-1.05 6.3,-8.4 6.3,8.4" fill="none" stroke="#9fb6c2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M36 44 l-9 -8 M146 44 l9 -8 M36 128 l-9 8 M146 128 l9 8" stroke="#9fb6c2" stroke-width="1.4" opacity=".65"/>
+<ellipse cx="91" cy="170" rx="52" ry="4" fill="#9fb6c2" opacity=".18"/>
+</svg>

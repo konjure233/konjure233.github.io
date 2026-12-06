@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="egyptian" data-mode="day" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3ead6">
+  <meta name="description" content="按地区查阅世界各地的神话与信仰传统，进入神谱、故事与原始出处。">
+  <title>世界神话图鉴</title>
+  <link rel="stylesheet" href="assets/atlas.css">
+  <link rel="stylesheet" href="assets/appearance.css">
+  <link rel="stylesheet" href="assets/site-nav.css">
+  <link rel="stylesheet" href="assets/map-fullscreen.css">
+  <script defer src="assets/catalog.js"></script>
+  <script defer src="assets/tradition-intros.js"></script>
+  <script defer src="assets/atlas-integrations.js"></script>
+  <script defer src="assets/map-regions.js"></script>
+  <script defer src="assets/world-map.js"></script>
+  <script defer src="assets/tradition-map-data.js"></script>
+  <script defer src="assets/map-browser.js"></script>
+  <script defer src="assets/appearance.js"></script>
+  <script defer src="assets/site-nav.js"></script>
+  <script defer src="assets/atlas.js"></script>
+  <script defer src="assets/map-fullscreen.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#browse">跳到地区与传统</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <h1 class="site-title">
+        <a class="brand" href="#" data-route aria-label="世界神话图鉴首页">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>世界神话图鉴</span>
+        </a>
+      </h1>
+      <form class="search" id="search-form" role="search">
+        <label class="visually-hidden" for="search">搜索传统、人物或故事</label>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="search" name="q" type="search" placeholder="搜索传统、人物或故事" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <button id="clear-search" type="button" class="clear-search" aria-label="清空搜索" hidden>×</button>
+          <button type="submit" class="search-submit">搜索</button>
+        </div>
+      </form>
+      <div class="header-actions">
+        <details class="site-nav" id="site-nav">
+          <summary class="appearance-trigger" aria-label="站点导航" title="站点导航">
+            <span class="site-nav-icon" aria-hidden="true"></span>
+          </summary>
+          <nav class="appearance-popover site-nav-popover" aria-label="站点导航">
+            <a id="nav-map" href="#" data-route aria-current="page">地图与目录</a>
+            <a id="nav-folklore" href="#section=folklore" data-route>民俗与异闻</a>
+          </nav>
+        </details>
+        <details class="appearance" id="appearance">
+          <summary class="appearance-trigger" aria-label="外观设置" title="外观设置">
+            <span class="clothing-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="appearance-popover">
+            <fieldset class="appearance-options">
+              <legend>皮肤</legend>
+              <div class="appearance-choices">
+                <label><input type="radio" name="skin" value="egyptian" checked><span class="skin-swatch egyptian-swatch" aria-hidden="true"></span><span>古埃及</span></label>
+                <label><input type="radio" name="skin" value="plain"><span class="skin-swatch plain-swatch" aria-hidden="true"></span><span>简洁</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="appearance-options">
+              <legend>光线</legend>
+              <div class="appearance-choices">
+                <label><input type="radio" name="mode" value="day" checked><span>日间</span></label>
+                <label><input type="radio" name="mode" value="night"><span>夜间</span></label>
+              </div>
+            </fieldset>
+            <label class="motion-option">
+              <span>动态效果</span>
+              <input type="checkbox" id="motion-enabled" checked>
+            </label>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <div class="atlas-layout">
+      <section class="map-card" aria-label="世界地图">
+        <div class="map-stage" id="map-stage" tabindex="0" role="group" aria-label="地图操作" aria-describedby="map-gestures">
+          <p id="map-gestures" class="visually-hidden">用滚轮、触摸板捏合或加减键缩放。放大后可拖动地图。按 0 恢复初始取景。</p>
+          <div class="egyptian-light" aria-hidden="true"></div>
+          <canvas id="world-map" width="1060" height="600" aria-hidden="true"></canvas>
+          <div class="map-grid" id="map-hotspots" aria-label="地图上的神话体系"></div>
+          <div class="egyptian-emblem" aria-hidden="true"><i></i><b></b><i></i></div>
+          <div class="compass" aria-hidden="true"><span>N</span><i></i></div>
+          <button type="button" id="map-fullscreen" class="map-control map-fullscreen-toggle" aria-label="地图全屏" title="地图全屏">
+            <span class="fullscreen-icon" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="map-world-view" class="map-control map-world-view" hidden>世界视图</button>
+          <button type="button" id="page-browse-toggle" class="map-browse-link" aria-controls="browse" aria-expanded="false">浏览地区</button>
+          <button type="button" id="fullscreen-browse" class="map-browse-link fullscreen-browse-toggle" aria-controls="browse" aria-expanded="false">浏览地区</button>
+          <p class="map-message" id="map-message" hidden>地图暂不可用。可从地区列表继续浏览。</p>
+        </div>
+      </section>
+      <aside class="browse-card" id="browse" aria-labelledby="browse-title">
+        <button type="button" id="page-browse-close" class="browse-close" aria-label="收起目录" title="收起目录">×</button>
+        <div id="browse-content">
+          <header class="browse-header"><h2 id="browse-title" tabindex="-1">按地区浏览</h2></header>
+          <p class="browse-empty">正在读取目录。</p>
+        </div>
+      </aside>
+      <div class="visually-hidden" id="announcement" role="status"></div>
+    </div>
+    <noscript><p class="no-script">启用 JavaScript 即可浏览目录。也可以打开<a href="https://my.feishu.cn/base/R9E6bkHFpaYYXcs76WycYuz7nFh?table=tblNia1NvDL59SKX&amp;view=vewEmegFXY">飞书传统目录</a>。</p></noscript>
+  </main>
+  <footer class="page-footer">
+    <a id="catalog-source" href="https://my.feishu.cn/base/R9E6bkHFpaYYXcs76WycYuz7nFh?table=tblNia1NvDL59SKX&amp;view=vewEmegFXY" target="_blank" rel="noopener noreferrer">飞书目录</a>
+    <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth 底图</a>
+  </footer>
+</body>
+</html>
